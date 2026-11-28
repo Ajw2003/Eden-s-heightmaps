@@ -4,7 +4,7 @@
 A browser tool that turns a box drawn on a world map into a 16-bit heightmap that Unity or Unreal imports directly, with a settings note giving the real-world scale.
 
 ## Where it stands
-Build stage. Steps #2 (Map page) and #3 (Height export) are merged and their tests pass. #4 (Satellite texture) is next.
+Build stage. Steps #2, #3 and #4 are merged and every test passes. #5 (Import guide) is next, then the QA handover.
 
 ## The next step
 Merge the #3 worktree branch, rerun `node tests/heightmap.test.js` and `node tests/export.test.js`, and look at `docs/qa/heightmap-exporter/fuji-preview.png`. Then build #4 (Satellite texture) and #5 (Import guide).
@@ -13,4 +13,4 @@ Merge the #3 worktree branch, rerun `node tests/heightmap.test.js` and `node tes
 Touch drawing and dark mode on the map page. The Unreal Z-scale formula, the Unity flip direction and the imagery licence terms come from memory. This sandbox cannot reach OpenStreetMap or Esri, so those tiles are faked in tests.
 
 ## The issue numbers
-#1 parent; #2 and #3 done; #4 and #5 waiting.
+#1 parent; #2, #3 and #4 done; #5 waiting.

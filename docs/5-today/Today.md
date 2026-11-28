@@ -14,3 +14,4 @@
 - Step 2 (height export, #3) handed to a builder. Added `.gitignore` so helper worktrees stay out of commits.
 - Step 2 built and merged: `heightmap.js` height export (#3). `node tests/heightmap.test.js` and `node tests/export.test.js` pass; the live Fuji export peaks at 3758.8 m (real height 3776 m).
 - Removed the two finished helper worktrees, which an autosave had recorded in git.
+- Step 3 built and merged: optional satellite texture (#4). All four test files pass in my own run; `satellite.test.js` uses fake Esri tiles because this sandbox cannot reach Esri.
