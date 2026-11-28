@@ -12,3 +12,5 @@
 - Waiting on aj: "Build plan approved: heightmap exporter".
 - Step 1 built and merged: `index.html` map page with a square box and the engine size picker (issue #2). `node tests/map-page.test.js` printed PASS.
 - Step 2 (height export, #3) handed to a builder. Added `.gitignore` so helper worktrees stay out of commits.
+- Step 2 built and merged: `heightmap.js` height export (#3). `node tests/heightmap.test.js` and `node tests/export.test.js` pass; the live Fuji export peaks at 3758.8 m (real height 3776 m).
+- Removed the two finished helper worktrees, which an autosave had recorded in git.
