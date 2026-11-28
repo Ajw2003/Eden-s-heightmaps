@@ -18,3 +18,4 @@
 - Step 4 built and merged: README import guide (#5). After the final merge I ran all five test files and each one passed.
 - The acceptance round passed 5 of 5 criteria and the stamp is in `docs/qa/heightmap-exporter/`. Logged deviation D1: a box that needs too many tiles now uses coarser data instead of being refused.
 - QA page: `docs/plans/qa.html`. Issues #1 to #5 are moved to `needs review`.
+- aj made the repository public and turned on GitHub Pages from `ccr-b2c11e22-3y7r7x`. The Pages build (run 46185253512) succeeded. Live link: https://ajw2003.github.io/Eden-s-heightmaps/ (this sandbox cannot open it). Added the link to the README.

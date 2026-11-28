@@ -2,6 +2,8 @@
 
 This tool turns any square patch of the real Earth into a terrain file that you can load into Unity or Unreal Engine, so you can start a game level from a real place instead of a blank plane.
 
+**Use it online:** https://ajw2003.github.io/Eden-s-heightmaps/
+
 ## What you get
 
 Each export downloads these files:
