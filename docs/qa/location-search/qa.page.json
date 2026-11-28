@@ -1,0 +1,101 @@
+{
+ "title": "QA: location search",
+ "eyebrow": "QA · steps for you to follow",
+ "pageType": "qa",
+ "short": {
+  "lead": "Place search is built and every automated test passes; you check that real searches find real places on the live site.",
+  "hint": "Tap a step to see what to do.",
+  "key": [
+   [
+    "Checked by me",
+    ""
+   ],
+   [
+    "Your test",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "flask",
+    "Checked",
+    "Search, coordinates and errors",
+    "",
+    "tests/search.test.js passes all 7 cases with stubbed Photon replies: five results, coordinates without a request, under 3 letters sends nothing, out-of-range numbers searched as text, errors leave the map alone, newest search wins, keyboard works.",
+    "Nothing from you.",
+    {
+     "src": "search-mobile.png",
+     "alt": "Phone screenshot: search box reading Snowdon with five Welsh results below it and zoom buttons at the lower right",
+     "caption": "The phone layout with results open."
+    }
+   ],
+   [
+    "flask",
+    "Checked",
+    "Nothing else broke",
+    "",
+    "The map, unit, export, satellite and README screenshot tests all pass after the change.",
+    "Nothing from you."
+   ],
+   [
+    "hand",
+    "Your test",
+    "Search for real places",
+    "you",
+    "On the live site, search a place name and a pair of coordinates, and check the map moves there.",
+    "Follow the steps in Wrap-up."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "chg",
+   "index.html",
+   "Search box over the map, results list, coordinate input; zoom buttons moved to the bottom right.",
+   null,
+   "Logged as a decision: the search box needs the top of the map on a phone.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "README.md",
+   "The \"Find your place\" step mentions the search box; Photon added to the credits.",
+   null,
+   "One step and one credit line changed.",
+   null,
+   null
+  ],
+  [
+   "new",
+   "tests/search.test.js",
+   "Seven cases with stubbed Photon replies.",
+   null,
+   "One change from the plan: the map centre may differ by up to 0.001 degrees, because Leaflet rounds to whole screen pixels.",
+   null,
+   null
+  ]
+ ],
+ "qa": {
+  "feature": "location search",
+  "base": "origin/main",
+  "unverified": [
+   "Real Photon results: this sandbox cannot reach photon.komoot.io, so the tests used stubbed replies.",
+   "The live site after this push: this sandbox cannot open github.io."
+  ],
+  "files": {}
+ },
+ "wrapup": {
+  "summary": "A place-search box for the heightmap exporter.",
+  "changing": "index.html, README.md and a new test file.",
+  "blocking": "Your search test on the live site.",
+  "next": "On a pass, a pull request is opened.",
+  "todo": [
+   "Open https://ajw2003.github.io/Eden-s-heightmaps/ and wait about two minutes after this push if the search box is missing.",
+   "Type Snowdon. Expect up to five places to appear without tapping anything.",
+   "Tap Snowdon, Wales. Expect the map to move to the mountain.",
+   "Clear the box, type 35.36, 138.73. Expect the map to jump to Mount Fuji.",
+   "Tap <b>Copy my reply</b> and send it, noting anything that looked wrong."
+  ]
+ }
+}

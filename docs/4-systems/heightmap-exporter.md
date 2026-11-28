@@ -28,7 +28,7 @@ The status is built and awaiting aj's QA: the map page (#2), height export (#3),
 - Output is `satellite.jpg` (quality 0.9), heightmap size capped at 4096, same square box, north up. A cap or a failed tile is reported in the status; a failed tile never blocks the heightmap files.
 - Esri imagery may not ship in a game you sell. `terrain-settings.txt` carries that line and the Esri credit when ticked.
 
-## Location search (planned, issue #6)
+## Location search (built, issue #6; awaiting aj's QA)
 - A search input sits at the top of the map. After 400 ms with no typing and at least 3 characters, it requests `https://photon.komoot.io/api/?q=<text>&limit=5`, and an `AbortController` cancels the previous request.
 - Results are GeoJSON features. Choosing one calls `map.fitBounds` on `properties.extent` (`[minLng, maxLat, maxLng, minLat]`) when it exists, otherwise `setView([lat, lng], 12)`.
 - Text matching `lat, lng` within the valid ranges skips the request and calls `setView` directly.

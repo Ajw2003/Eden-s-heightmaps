@@ -1,0 +1,7 @@
+command: timeout 55 node tests/export.test.js (rerun by reviewer, live network)
+exit code: 0
+--- stdout ---
+Fuji highest point: 3758.8 m; raw bytes 526338
+Unreal png ok, 16-bit, 1009 wide
+Warning shown: Fetching tiles 0/182 This size is finer than the ~30 m source data; extra detail is smoothed, not real. This box needs more than 256 tiles at full detail, so coarser data was used.
+export.test.js: all passed
