@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heightmap exporter</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f8; --fg:#1d2126; --muted:#5b646e; --line:#d3d8de; --accent:#2a6fdb; --accent-fg:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1b1e22; --fg:#e6e9ed; --muted:#9aa4af; --line:#3a4048; --accent:#5b9bff; --accent-fg:#0d1117; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; font: 15px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  #map { flex: 1; min-height: 0; }
+  #panel { width: 320px; padding: 20px; border-left: 1px solid var(--line); overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-size: 1.2rem; margin: 0; }
+  fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0; padding: 8px 12px; }
+  legend { padding: 0 4px; color: var(--muted); }
+  label { margin-right: 12px; }
+  select, button { font: inherit; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+  select { width: 100%; margin-top: 4px; }
+  button { cursor: pointer; }
+  button[aria-pressed="true"], #export:not(:disabled) { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .readout { margin: 0; color: var(--muted); }
+  @media (max-width: 700px) {
+    body { flex-direction: column; height: auto; min-height: 100%; }
+    #map { flex: none; height: 60vh; }
+    #panel { width: auto; border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div id="map" role="application" aria-label="Map: draw a box over the area to export"></div>
+<main id="panel">
+  <h1>Heightmap exporter</h1>
+  <button id="draw" type="button" aria-pressed="false">Draw box</button>
+  <fieldset>
+    <legend>Engine</legend>
+    <label><input type="radio" name="engine" value="unity" checked> Unity</label>
+    <label><input type="radio" name="engine" value="unreal"> Unreal</label>
+  </fieldset>
+  <div>
+    <label for="size">Size (pixels per side)</label>
+    <select id="size"></select>
+  </div>
+  <p class="readout" id="box" aria-live="polite">Box: draw a box on the map</p>
+  <p class="readout" id="mpp"></p>
+  <button id="export" type="button" disabled>Export</button>
+</main>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>
+(function () {
+  var SIZES = { unity: [513, 1025, 2049, 4097], unreal: [505, 1009, 2017, 4033, 8129] };
+  var DEFAULT = { unity: 1025, unreal: 1009 };
+  var state = { bounds: null, engine: 'unity', size: 1025 };
+
+  function exportHeightmap(state) {}
+
+  var map = L.map('map').setView([35.3606, 138.7274], 11);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
+  }).addTo(map);
+
+  var drawBtn = document.getElementById('draw'), sizeSel = document.getElementById('size'),
+      boxOut = document.getElementById('box'), mppOut = document.getElementById('mpp'),
+      exportBtn = document.getElementById('export'), drawing = false, rect = null, start = null;
+
+  var M_PER_DEG = 111320; // metres per degree of latitude (spherical approximation)
+
+  function refreshSizes() {
+    sizeSel.innerHTML = SIZES[state.engine].map(function (s) { return '<option>' + s + '</option>'; }).join('');
+    state.size = DEFAULT[state.engine];
+    sizeSel.value = state.size;
+  }
+  function refreshReadout() {
+    exportBtn.disabled = !state.bounds;
+    if (!state.bounds) return;
+    var m = (state.bounds.getNorth() - state.bounds.getSouth()) * M_PER_DEG;
+    boxOut.textContent = 'Box: ' + (m / 1000).toFixed(1) + ' km × ' + (m / 1000).toFixed(1) + ' km';
+    mppOut.textContent = 'Metres per pixel: ' + Math.round(m / (state.size - 1));
+  }
+
+  // Square in ground metres: take the larger of width/height measured at the centre latitude.
+  function squareBounds(a, b) {
+    var cos = Math.cos((a.lat + b.lat) / 2 * Math.PI / 180);
+    var wM = Math.abs(b.lng - a.lng) * M_PER_DEG * cos, hM = Math.abs(b.lat - a.lat) * M_PER_DEG;
+    var m = Math.max(wM, hM), dLat = m / M_PER_DEG, dLng = m / (M_PER_DEG * cos);
+    var s = a.lat < b.lat ? 1 : -1, t = a.lng < b.lng ? 1 : -1;
+    return L.latLngBounds(a, L.latLng(a.lat + s * dLat, a.lng + t * dLng));
+  }
+
+  drawBtn.addEventListener('click', function () {
+    drawing = !drawing;
+    drawBtn.setAttribute('aria-pressed', drawing);
+    if (drawing) { map.dragging.disable(); map.getContainer().style.cursor = 'crosshair'; }
+    else { map.dragging.enable(); map.getContainer().style.cursor = ''; }
+  });
+
+  function update(latlng) {
+    state.bounds = squareBounds(start, latlng);
+    if (!rect) rect = L.rectangle(state.bounds).addTo(map); else rect.setBounds(state.bounds);
+    refreshReadout();
+  }
+  map.on('mousedown', function (e) { if (drawing) start = e.latlng; });
+  map.on('mousemove', function (e) { if (drawing && start) update(e.latlng); });
+  map.on('mouseup', function (e) { if (drawing && start) { update(e.latlng); start = null; } });
+  // Touch drags are handled directly because Leaflet only emits mouse events for taps.
+  var el = map.getContainer();
+  function touchLL(t) { return map.mouseEventToLatLng(t); }
+  el.addEventListener('touchstart', function (e) { if (drawing) { start = touchLL(e.touches[0]); e.preventDefault(); } }, { passive: false });
+  el.addEventListener('touchmove', function (e) { if (drawing && start) { update(touchLL(e.touches[0])); e.preventDefault(); } }, { passive: false });
+  el.addEventListener('touchend', function () { start = null; });
+
+  document.querySelectorAll('input[name=engine]').forEach(function (r) {
+    r.addEventListener('change', function () { state.engine = r.value; refreshSizes(); refreshReadout(); });
+  });
+  sizeSel.addEventListener('change', function () { state.size = +sizeSel.value; refreshReadout(); });
+  exportBtn.addEventListener('click', function () { exportHeightmap(state); });
+
+  refreshSizes();
+  window.state = state;
+})();
+</script>
+</body>
+</html>
