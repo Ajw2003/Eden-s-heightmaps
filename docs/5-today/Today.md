@@ -19,3 +19,4 @@
 - The acceptance round passed 5 of 5 criteria and the stamp is in `docs/qa/heightmap-exporter/`. Logged deviation D1: a box that needs too many tiles now uses coarser data instead of being refused.
 - QA page: `docs/plans/qa.html`. Issues #1 to #5 are moved to `needs review`.
 - aj made the repository public and turned on GitHub Pages from `ccr-b2c11e22-3y7r7x`. The Pages build (run 46185253512) succeeded. Live link: https://ajw2003.github.io/Eden-s-heightmaps/ (this sandbox cannot open it). Added the link to the README.
+- aj asked for place search. Wrote the proposal `docs/plans/location-search.html` and applied 6 reviewer fixes. Waiting on aj's two picks.

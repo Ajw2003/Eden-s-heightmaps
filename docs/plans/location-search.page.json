@@ -1,10 +1,10 @@
 {
- "title": "<replace: proposal title>",
+ "title": "Location search for the heightmap exporter",
  "eyebrow": "Proposal · nothing built yet",
  "pageType": "proposal",
- "approval": "Design approved: <feature>",
+ "approval": "Design approved: location search",
  "short": {
-  "lead": "<replace: one sentence: what is proposed and what you need from aj>",
+  "lead": "A search box above the map that finds a place by name and flies the map there; I need you to answer the two questions below.",
   "hint": "Tap a step to see it.",
   "key": [
    [
@@ -18,16 +18,16 @@
   ],
   "items": [
    [
-    "bulb",
+    "search",
     "Idea",
-    "<replace: the idea>",
+    "Type a place, jump to it",
     "",
-    "<replace: what it creates or changes>",
+    "Type a name such as \"Snowdon\". Up to five matches appear (when they appear is question 2); tapping one moves the map there, ready for Draw box.",
     "Nothing from you.",
     {
-     "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3C/svg%3E",
-     "alt": "<replace: what the picture shows>",
-     "caption": "<replace: what the picture shows>"
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%22304%22%20height%3D%22164%22%20rx%3D%226%22%20fill%3D%22%23cfe3c8%22%20stroke%3D%22%2399a%22/%3E%0A%3Crect%20x%3D%2220%22%20y%3D%2218%22%20width%3D%22280%22%20height%3D%2228%22%20rx%3D%226%22%20fill%3D%22%23fff%22%20stroke%3D%22%232a6fdb%22%20stroke-width%3D%222%22/%3E%0A%3Ctext%20x%3D%2232%22%20y%3D%2236%22%20fill%3D%22%23223%22%3ESnowdon%3C/text%3E%3Ctext%20x%3D%22282%22%20y%3D%2237%22%20fill%3D%22%23556%22%20text-anchor%3D%22end%22%3EGo%3C/text%3E%0A%3Crect%20x%3D%2220%22%20y%3D%2248%22%20width%3D%22280%22%20height%3D%2266%22%20rx%3D%226%22%20fill%3D%22%23fff%22%20stroke%3D%22%2399a%22/%3E%0A%3Cg%20fill%3D%22%23223%22%3E%3Ctext%20x%3D%2230%22%20y%3D%2266%22%20font-weight%3D%22bold%22%3ESnowdon%2C%20Gwynedd%2C%20Wales%3C/text%3E%3Ctext%20x%3D%2230%22%20y%3D%2286%22%3ESnowdonia%20National%20Park%2C%20Wales%3C/text%3E%3Ctext%20x%3D%2230%22%20y%3D%22106%22%3ESnowdon%20Street%2C%20Dartmouth%2C%20Canada%3C/text%3E%3C/g%3E%0A%3Cpath%20d%3D%22M150%20170%20L180%20128%20L196%20146%20L212%20120%20L246%20170z%22%20fill%3D%22%238a9%22/%3E%0A%3Ctext%20x%3D%2220%22%20y%3D%22160%22%20fill%3D%22%23334%22%3ETap%20a%20result%3A%20the%20map%20flies%20there%3C/text%3E%3C/svg%3E",
+     "alt": "Mock-up: a search box reading Snowdon above three matching results on the map",
+     "caption": "Typing coordinates as latitude, longitude, such as 35.36, 138.73, also works, with no search needed."
     }
    ],
    [
@@ -36,21 +36,34 @@
     "You approve it",
     "you",
     "A line in the decisions log.",
-    "Pick an option, then send the approval line."
+    "Pick an option per question, then send the approval line."
    ]
   ]
  },
  "changes": [
   [
-   "new",
-   "<replace: name of the new thing>",
-   "<replace: one line>",
+   "chg",
+   "index.html",
+   "Adds the search box and results list. Nothing else on the page changes. If nothing matches or the search service cannot be reached, the box says so in one line and the map stays where it is.",
    null,
-   "<replace: detail, shown on tap>",
+   "The search box only moves the map; drawing the box, the sizes and the export all stay exactly as they are.",
    [
-    "<replace: what exists today>",
-    "<replace: what this creates>",
-    "<replace: how it affects you>"
+    "The map is found by zooming and dragging only.",
+    "A search box finds places by name or coordinates.",
+    "You reach any place in a few seconds."
+   ],
+   null
+  ],
+  [
+   "chg",
+   "README.md",
+   "Step 1 of \"Export a place\" mentions the search box.",
+   null,
+   "One line changes in the guide.",
+   [
+    "Step 1 says zoom and drag.",
+    "Step 1 says search or zoom and drag.",
+    "The guide matches the page."
    ],
    null
   ]
@@ -58,28 +71,53 @@
  "choices": [
   [
    "first",
-   "<replace: the question>",
+   "Which free search service finds the places?",
    [
     [
      "A",
-     "<replace: suggested option>",
+     "Photon (by Komoot, built on OpenStreetMap)",
      1,
-     "<replace: why it fits>"
+     "Free, no key, and built for search as you type. The public server is fair-use with no uptime promise. Same OpenStreetMap data you already draw on."
     ],
     [
      "B",
-     "<replace: other option>",
+     "Nominatim (OpenStreetMap's own)",
      0,
-     "<replace: one line>"
+     "Free and no key, but its rules forbid search as you type and ask for at most one search per second."
+    ],
+    [
+     "C",
+     "Google Places",
+     0,
+     "Best at shops and addresses, but needs a Google account, an API key and billing, and Google's terms forbid showing its results on our OpenStreetMap map, so the map would have to change too."
     ]
    ],
-   "<replace: why A is suggested>"
+   "A, because it is free, needs no sign-up and is made for results that appear while you type."
+  ],
+  [
+   "second",
+   "When do results appear?",
+   [
+    [
+     "A",
+     "As you type, after a short pause",
+     1,
+     "Fastest on a phone: no extra tap. Each pause sends what you have typed so far to the search service."
+    ],
+    [
+     "B",
+     "Only when you tap Go",
+     0,
+     "Fewer searches, one more tap."
+    ]
+   ],
+   "A, because you said you want to get locations quickly, and Photon allows it."
   ]
  ],
  "wrapup": {
-  "summary": "<replace: what this proposal is>",
-  "changing": "<replace: what changes, named>",
-  "blocking": "<replace: what waits on aj, named>",
+  "summary": "A place-search box for the heightmap exporter.",
+  "changing": "index.html gains a search box; the README's first step mentions it.",
+  "blocking": "Your two picks: the search service and when results appear.",
   "next": "After you approve, the work is planned in a build plan.",
   "todo": [
    "Read the suggestion.",

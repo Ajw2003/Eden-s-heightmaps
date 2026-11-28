@@ -7,6 +7,8 @@ A browser tool that turns a box drawn on a world map into a 16-bit heightmap tha
 QA stage. The site is live on GitHub Pages at https://ajw2003.github.io/Eden-s-heightmaps/ (the build succeeded). Every step is built and merged, all five test files pass, and the acceptance round passed 5 of 5 criteria. The QA page is `docs/plans/qa.html`.
 
 ## The next step
+New request: location search. aj answers the proposal `docs/plans/location-search.html`.
+
 aj imports an export into Unity or Unreal and replies on the QA page. On a pass, open a pull request that says "Refs #1".
 
 ## What is unverified
