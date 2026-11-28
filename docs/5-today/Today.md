@@ -15,3 +15,6 @@
 - Step 2 built and merged: `heightmap.js` height export (#3). `node tests/heightmap.test.js` and `node tests/export.test.js` pass; the live Fuji export peaks at 3758.8 m (real height 3776 m).
 - Removed the two finished helper worktrees, which an autosave had recorded in git.
 - Step 3 built and merged: optional satellite texture (#4). All four test files pass in my own run; `satellite.test.js` uses fake Esri tiles because this sandbox cannot reach Esri.
+- Step 4 built and merged: README import guide (#5). After the final merge I ran all five test files and each one passed.
+- The acceptance round passed 5 of 5 criteria and the stamp is in `docs/qa/heightmap-exporter/`. Logged deviation D1: a box that needs too many tiles now uses coarser data instead of being refused.
+- QA page: `docs/plans/qa.html`. Issues #1 to #5 are moved to `needs review`.

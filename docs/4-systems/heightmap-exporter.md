@@ -1,6 +1,6 @@
 # Heightmap exporter
 
-The status is partly built: the map page (#2) and the height export (#3) work; the satellite texture (#4) works; the import guide (#5) is still to come. Tracking issue: #1 (Heightmap exporter: real places to Unity and Unreal terrain).
+The status is built and awaiting aj's QA: the map page (#2), height export (#3), satellite texture (#4) and import guide (#5) all work, and every automated test passes.
 
 ## Flow
 1. `index.html` shows a Leaflet map over OpenStreetMap tiles. You drag a box on it, and the box is held square.
