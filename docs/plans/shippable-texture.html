@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- house-rules make_page 2.95.0 -->
 <meta charset="utf-8">
-<meta name="house-rules-reviewed" content="d4541ed4531d788157c0d6357add852067994eb942fff4d8c9906ff7e3cc6bc3;clean;1">
+<meta name="house-rules-reviewed" content="54ab2faa5729105839d7dfa80e1ce9022b84580e28b88738fe1378a0390b339e;clean;1">
 <meta name="house-rules-page" content="proposal">
 <title>Shippable terrain textures</title><!-- also set this to PAGE.title: galleries read this tag, not the script -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -349,7 +349,7 @@ const PAGE = {
       "Land-cover export (new tick box)",
       "Saves landcover.png plus one black-and-white mask per type: forest, grass and crops, bare ground, water, snow.",
       null,
-      "Reads ESA's GeoTIFF files directly (no tile service exists), so it needs a small GeoTIFF reader library and joins files where a box crosses a 3° edge. Unity: each mask becomes a Terrain Layer's paint weight. Unreal: each mask is imported as a Landscape layer. The README gets the steps.",
+      "ESA's own GeoTIFF copy on AWS refuses browser downloads (checked: its permission check returned 403 Forbidden), so the page would read WorldCover from a tile server instead: Terrascope (run by ESA's WorldCover partner VITO) or Microsoft Planetary Computer. Neither can be tested from this sandbox, so the build checks them first; if both refuse browsers, this part is parked and you are told. Unity: each mask becomes a Terrain Layer's paint weight. Unreal: each mask is imported as a Landscape layer. The README gets the steps.",
       [
         "No paint information is exported.",
         "Masks for forest, grass and crops, bare ground, water and snow.",
@@ -373,7 +373,7 @@ const PAGE = {
           "B",
           "A and USDA NAIP aerial photos inside the USA",
           0,
-          "About 1 m per pixel, much sharper, but USA only, and USDA has been reviewing whether newer years stay public domain."
+          "1 m per pixel (0.6 m in newer years), much sharper, but USA only, and USDA has been reviewing whether newer years stay public domain."
         ],
         [
           "C",

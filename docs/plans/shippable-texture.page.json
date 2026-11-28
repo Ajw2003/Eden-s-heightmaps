@@ -67,7 +67,7 @@
    "Land-cover export (new tick box)",
    "Saves landcover.png plus one black-and-white mask per type: forest, grass and crops, bare ground, water, snow.",
    null,
-   "Reads ESA's GeoTIFF files directly (no tile service exists), so it needs a small GeoTIFF reader library and joins files where a box crosses a 3° edge. Unity: each mask becomes a Terrain Layer's paint weight. Unreal: each mask is imported as a Landscape layer. The README gets the steps.",
+   "ESA's own GeoTIFF copy on AWS refuses browser downloads (checked: its permission check returned 403 Forbidden), so the page would read WorldCover from a tile server instead: Terrascope (run by ESA's WorldCover partner VITO) or Microsoft Planetary Computer. Neither can be tested from this sandbox, so the build checks them first; if both refuse browsers, this part is parked and you are told. Unity: each mask becomes a Terrain Layer's paint weight. Unreal: each mask is imported as a Landscape layer. The README gets the steps.",
    [
     "No paint information is exported.",
     "Masks for forest, grass and crops, bare ground, water and snow.",
