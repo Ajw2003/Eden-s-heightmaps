@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- house-rules make_page 2.95.0 -->
 <meta charset="utf-8">
+<meta name="house-rules-reviewed" content="d4541ed4531d788157c0d6357add852067994eb942fff4d8c9906ff7e3cc6bc3;clean;1">
 <meta name="house-rules-page" content="proposal">
 <title>Shippable terrain textures</title><!-- also set this to PAGE.title: galleries read this tag, not the script -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -238,7 +239,7 @@ dialog.lightbox button{margin-top:10px}
   <section class="panel" data-part="short" aria-labelledby="h-short">
     <h2 id="h-short" tabindex="-1">In short</h2>
     <div class="card">
-      <p class="lead" id="lead" data-basic="summary">Two free data sources you may ship in a game you sell can colour and paint your terrain; I need you to answer the three questions below.</p>
+      <p class="lead" id="lead" data-basic="summary">Two free data sources you may ship in a game you sell can colour and paint your terrain; I need you to answer the four questions below.</p>
       <div class="key" id="key"></div>
       <div class="glance" id="glance" role="group" aria-label="Tap an item for detail."></div>
       <p class="muted" style="font-size:.85rem" id="hint"></p>
@@ -285,7 +286,7 @@ const PAGE = {
   "pageType": "proposal",
   "approval": "Design approved: shippable textures",
   "short": {
-    "lead": "Two free data sources you may ship in a game you sell can colour and paint your terrain; I need you to answer the three questions below.",
+    "lead": "Two free data sources you may ship in a game you sell can colour and paint your terrain; I need you to answer the four questions below.",
     "hint": "Tap a step to see it.",
     "key": [
       [
@@ -303,7 +304,7 @@ const PAGE = {
         "Idea",
         "Real colour plus a paint map",
         "",
-        "Export a satellite colour image you may ship, and a land-cover map that tells the engine where forest, grass, rock, water and snow go.",
+        "Export a satellite colour image you may ship, and a land-cover map that tells the engine where forest, grass, bare ground, water and snow go.",
         "Nothing from you.",
         {
           "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Cg%20stroke%3D%22%2399a%22%3E%3Crect%20x%3D%2212%22%20y%3D%2220%22%20width%3D%2284%22%20height%3D%2284%22%20fill%3D%22%237c8f5a%22/%3E%3Crect%20x%3D%22118%22%20y%3D%2220%22%20width%3D%2284%22%20height%3D%2284%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%22224%22%20y%3D%2220%22%20width%3D%2284%22%20height%3D%2284%22%20fill%3D%22%237c8f5a%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%236a8a4a%22%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2250%22%20r%3D%2214%22/%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2280%22%20r%3D%2212%22/%3E%3C/g%3E%3Cpath%20d%3D%22M50%20104%20L80%2060%20L96%20104z%22%20fill%3D%22%239b958a%22/%3E%0A%3Crect%20x%3D%22118%22%20y%3D%2220%22%20width%3D%2242%22%20height%3D%2242%22%20fill%3D%22%232f6b2f%22/%3E%3Crect%20x%3D%22160%22%20y%3D%2220%22%20width%3D%2242%22%20height%3D%2242%22%20fill%3D%22%23b9c77a%22/%3E%3Crect%20x%3D%22118%22%20y%3D%2262%22%20width%3D%2242%22%20height%3D%2242%22%20fill%3D%22%239b958a%22/%3E%3Crect%20x%3D%22160%22%20y%3D%2262%22%20width%3D%2242%22%20height%3D%2242%22%20fill%3D%22%233d7fd1%22/%3E%0A%3Crect%20x%3D%22224%22%20y%3D%2220%22%20width%3D%2284%22%20height%3D%2284%22%20fill%3D%22url%28%23t%29%22/%3E%3Cdefs%3E%3Cpattern%20id%3D%22t%22%20width%3D%228%22%20height%3D%228%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Crect%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%236f8a4c%22/%3E%3Ccircle%20cx%3D%223%22%20cy%3D%223%22%20r%3D%222%22%20fill%3D%22%235b7a3c%22/%3E%3C/pattern%3E%3C/defs%3E%0A%3Cg%20fill%3D%22%23223%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%2254%22%20y%3D%22122%22%3ESatellite%20colour%3C/text%3E%3Ctext%20x%3D%22160%22%20y%3D%22122%22%3ELand-cover%20map%3C/text%3E%3Ctext%20x%3D%22266%22%20y%3D%22122%22%3EIn%20the%20engine%3C/text%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23556%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%2254%22%20y%3D%22138%22%3E10%20m%2C%20real%20colours%3C/text%3E%3Ctext%20x%3D%22160%22%20y%3D%22138%22%3Eforest%2C%20grass%2C%20rock%2C%3C/text%3E%3Ctext%20x%3D%22160%22%20y%3D%22152%22%3Ewater%2C%20snow%3C/text%3E%3Ctext%20x%3D%22266%22%20y%3D%22138%22%3Eyour%20own%20detail%3C/text%3E%3Ctext%20x%3D%22266%22%20y%3D%22152%22%3Etextures%20painted%3C/text%3E%3C/g%3E%3C/svg%3E",
@@ -316,7 +317,7 @@ const PAGE = {
         "Why both",
         "Close up, 10 m pixels look blurry",
         "",
-        "Free photos you can ship are 10 m per pixel, so a tree is smaller than one pixel. Games solve this by painting sharp detail textures (grass, rock) where the land-cover map says, and using the photo only for overall colour. That is the base you then set-dress.",
+        "The free worldwide photo you can ship is 10 m per pixel, so a tree is smaller than one pixel. Games solve this by painting sharp detail textures (grass, rock) where the land-cover map says, and using the photo only for overall colour. That is the base you then set-dress.",
         "Nothing from you."
       ],
       [
@@ -339,19 +340,19 @@ const PAGE = {
       [
         "One satellite source, not allowed in sold games.",
         "A shippable source as the default.",
-        "You can sell a game using the exported texture, with a credit line."
+        "You can sell a game using the exported texture if the game's credits carry: \"EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)\". The settings note and README will carry this line."
       ],
       null
     ],
     [
       "new",
       "Land-cover export (new tick box)",
-      "Saves landcover.png plus one black-and-white mask per type.",
+      "Saves landcover.png plus one black-and-white mask per type: forest, grass and crops, bare ground, water, snow.",
       null,
-      "Unity: each mask becomes a Terrain Layer's paint weight. Unreal: each mask is imported as a Landscape layer. The README gets the steps.",
+      "Reads ESA's GeoTIFF files directly (no tile service exists), so it needs a small GeoTIFF reader library and joins files where a box crosses a 3° edge. Unity: each mask becomes a Terrain Layer's paint weight. Unreal: each mask is imported as a Landscape layer. The README gets the steps.",
       [
         "No paint information is exported.",
-        "Masks for forest, grass and crops, bare rock, water and snow.",
+        "Masks for forest, grass and crops, bare ground, water and snow.",
         "The engine paints your own textures in the right places."
       ],
       null
@@ -366,7 +367,7 @@ const PAGE = {
           "A",
           "Sentinel-2 cloudless 2016 by EOX",
           1,
-          "Whole world, 10 m per pixel, no clouds, licensed CC BY 4.0, which allows sold games with a credit line. The imagery is from 2016 and 2017."
+          "Whole world, 10 m per pixel, no clouds, licensed CC BY 4.0, which allows sold games with a credit line. Only the 2016 edition: later years forbid sale without a paid EOX licence, so the exporter is locked to the 2016 layer (imagery from 2016 and 2017)."
         ],
         [
           "B",
@@ -391,7 +392,7 @@ const PAGE = {
           "A",
           "Yes, ESA WorldCover masks",
           1,
-          "10 m land-cover map of the whole world, CC BY 4.0. It is what turns a blurry photo into a paintable base."
+          "10 m land-cover map of the whole world, CC BY 4.0, with a credit line naming ESA WorldCover and Copernicus Sentinel data. ESA asks to see commercial promotional layouts (store art, trailers) before release."
         ],
         [
           "B",
@@ -420,12 +421,31 @@ const PAGE = {
         ]
       ],
       "A, because it is useful for prototyping and the warning stays on the page and in the settings note."
+    ],
+    [
+      "fourth",
+      "WorldCover has 11 land types; where do the extra ones go?",
+      [
+        [
+          "A",
+          "Merge into the five masks",
+          1,
+          "Shrub, wetland and mangrove go to forest or grass; moss and lichen to grass; built-up to bare ground. Every pixel lands in exactly one mask, which Unity's painting needs."
+        ],
+        [
+          "B",
+          "One mask per WorldCover type (11)",
+          0,
+          "Exact, but more layers than most terrains use, and slower to paint in the engine."
+        ]
+      ],
+      "A, because five layers fit how Unity and Unreal terrains are usually painted."
     ]
   ],
   "wrapup": {
     "summary": "Shippable satellite colour and land-cover paint masks for the exporter.",
     "changing": "The satellite tick box gains sources; a new land-cover tick box writes masks.",
-    "blocking": "Your three picks.",
+    "blocking": "Your four picks.",
     "next": "After you approve, the work is planned in a build plan.",
     "todo": [
       "Read the suggestion.",
