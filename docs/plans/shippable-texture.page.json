@@ -1,0 +1,155 @@
+{
+ "title": "Shippable terrain textures",
+ "eyebrow": "Proposal · nothing built yet",
+ "pageType": "proposal",
+ "approval": "Design approved: shippable textures",
+ "short": {
+  "lead": "Two free data sources you may ship in a game you sell can colour and paint your terrain; I need you to answer the three questions below.",
+  "hint": "Tap a step to see it.",
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "bulb",
+    "Idea",
+    "Real colour plus a paint map",
+    "",
+    "Export a satellite colour image you may ship, and a land-cover map that tells the engine where forest, grass, rock, water and snow go.",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Cg%20stroke%3D%22%2399a%22%3E%3Crect%20x%3D%2212%22%20y%3D%2220%22%20width%3D%2284%22%20height%3D%2284%22%20fill%3D%22%237c8f5a%22/%3E%3Crect%20x%3D%22118%22%20y%3D%2220%22%20width%3D%2284%22%20height%3D%2284%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%22224%22%20y%3D%2220%22%20width%3D%2284%22%20height%3D%2284%22%20fill%3D%22%237c8f5a%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%236a8a4a%22%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2250%22%20r%3D%2214%22/%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2280%22%20r%3D%2212%22/%3E%3C/g%3E%3Cpath%20d%3D%22M50%20104%20L80%2060%20L96%20104z%22%20fill%3D%22%239b958a%22/%3E%0A%3Crect%20x%3D%22118%22%20y%3D%2220%22%20width%3D%2242%22%20height%3D%2242%22%20fill%3D%22%232f6b2f%22/%3E%3Crect%20x%3D%22160%22%20y%3D%2220%22%20width%3D%2242%22%20height%3D%2242%22%20fill%3D%22%23b9c77a%22/%3E%3Crect%20x%3D%22118%22%20y%3D%2262%22%20width%3D%2242%22%20height%3D%2242%22%20fill%3D%22%239b958a%22/%3E%3Crect%20x%3D%22160%22%20y%3D%2262%22%20width%3D%2242%22%20height%3D%2242%22%20fill%3D%22%233d7fd1%22/%3E%0A%3Crect%20x%3D%22224%22%20y%3D%2220%22%20width%3D%2284%22%20height%3D%2284%22%20fill%3D%22url%28%23t%29%22/%3E%3Cdefs%3E%3Cpattern%20id%3D%22t%22%20width%3D%228%22%20height%3D%228%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Crect%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%236f8a4c%22/%3E%3Ccircle%20cx%3D%223%22%20cy%3D%223%22%20r%3D%222%22%20fill%3D%22%235b7a3c%22/%3E%3C/pattern%3E%3C/defs%3E%0A%3Cg%20fill%3D%22%23223%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%2254%22%20y%3D%22122%22%3ESatellite%20colour%3C/text%3E%3Ctext%20x%3D%22160%22%20y%3D%22122%22%3ELand-cover%20map%3C/text%3E%3Ctext%20x%3D%22266%22%20y%3D%22122%22%3EIn%20the%20engine%3C/text%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23556%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%2254%22%20y%3D%22138%22%3E10%20m%2C%20real%20colours%3C/text%3E%3Ctext%20x%3D%22160%22%20y%3D%22138%22%3Eforest%2C%20grass%2C%20rock%2C%3C/text%3E%3Ctext%20x%3D%22160%22%20y%3D%22152%22%3Ewater%2C%20snow%3C/text%3E%3Ctext%20x%3D%22266%22%20y%3D%22138%22%3Eyour%20own%20detail%3C/text%3E%3Ctext%20x%3D%22266%22%20y%3D%22152%22%3Etextures%20painted%3C/text%3E%3C/g%3E%3C/svg%3E",
+     "alt": "Three panels: a satellite colour image, a land-cover map in five colours, and the terrain in the engine with detail textures painted from the map",
+     "caption": "The satellite photo gives the overall colour; the land-cover map places your own close-up textures."
+    }
+   ],
+   [
+    "map",
+    "Why both",
+    "Close up, 10 m pixels look blurry",
+    "",
+    "Free photos you can ship are 10 m per pixel, so a tree is smaller than one pixel. Games solve this by painting sharp detail textures (grass, rock) where the land-cover map says, and using the photo only for overall colour. That is the base you then set-dress.",
+    "Nothing from you."
+   ],
+   [
+    "lock",
+    "Approve",
+    "You approve it",
+    "you",
+    "A line in the decisions log.",
+    "Pick an option per question, then send the approval line."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "chg",
+   "Satellite tick box (today: Esri, prototype only)",
+   "Gains a choice of source; a shippable one becomes the default.",
+   null,
+   "The Esri option stays available but stays marked prototype-only.",
+   [
+    "One satellite source, not allowed in sold games.",
+    "A shippable source as the default.",
+    "You can sell a game using the exported texture, with a credit line."
+   ],
+   null
+  ],
+  [
+   "new",
+   "Land-cover export (new tick box)",
+   "Saves landcover.png plus one black-and-white mask per type.",
+   null,
+   "Unity: each mask becomes a Terrain Layer's paint weight. Unreal: each mask is imported as a Landscape layer. The README gets the steps.",
+   [
+    "No paint information is exported.",
+    "Masks for forest, grass and crops, bare rock, water and snow.",
+    "The engine paints your own textures in the right places."
+   ],
+   null
+  ]
+ ],
+ "choices": [
+  [
+   "first",
+   "Which shippable satellite colour source?",
+   [
+    [
+     "A",
+     "Sentinel-2 cloudless 2016 by EOX",
+     1,
+     "Whole world, 10 m per pixel, no clouds, licensed CC BY 4.0, which allows sold games with a credit line. The imagery is from 2016 and 2017."
+    ],
+    [
+     "B",
+     "A and USDA NAIP aerial photos inside the USA",
+     0,
+     "About 1 m per pixel, much sharper, but USA only, and USDA has been reviewing whether newer years stay public domain."
+    ],
+    [
+     "C",
+     "A paid commercial licence (Maxar, Mapbox and similar)",
+     0,
+     "Sharpest worldwide, but priced per project and needs a sales contract."
+    ]
+   ],
+   "A, because it covers the whole world and its licence plainly allows commercial use; B can be added later for US locations."
+  ],
+  [
+   "second",
+   "Should the export include the land-cover paint map?",
+   [
+    [
+     "A",
+     "Yes, ESA WorldCover masks",
+     1,
+     "10 m land-cover map of the whole world, CC BY 4.0. It is what turns a blurry photo into a paintable base."
+    ],
+    [
+     "B",
+     "No, satellite colour only",
+     0,
+     "Simpler, but up close the terrain is one blurry photo."
+    ]
+   ],
+   "A, because it gives you the base to set-dress, which is what you asked for."
+  ],
+  [
+   "third",
+   "What happens to the current Esri option?",
+   [
+    [
+     "A",
+     "Keep it as a second choice, still marked prototype-only",
+     1,
+     "Sharpest picture for blocking out a level; never ships."
+    ],
+    [
+     "B",
+     "Remove it",
+     0,
+     "No risk of shipping it by accident."
+    ]
+   ],
+   "A, because it is useful for prototyping and the warning stays on the page and in the settings note."
+  ]
+ ],
+ "wrapup": {
+  "summary": "Shippable satellite colour and land-cover paint masks for the exporter.",
+  "changing": "The satellite tick box gains sources; a new land-cover tick box writes masks.",
+  "blocking": "Your three picks.",
+  "next": "After you approve, the work is planned in a build plan.",
+  "todo": [
+   "Read the suggestion.",
+   "Pick an option under Your choices.",
+   "Tap <b>Copy my reply</b> and send it."
+  ]
+ }
+}
