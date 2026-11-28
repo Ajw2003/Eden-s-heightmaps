@@ -1,0 +1,73 @@
+{
+ "title": "Build plan: location search",
+ "eyebrow": "Build plan · nothing built yet",
+ "pageType": "build-plan",
+ "approval": "Build plan approved: location search",
+ "short": {
+  "lead": "Location search is built in one step (issue #7): a search box with Photon results and coordinate input, plus one README line.",
+  "hint": "Tap a step to see it.",
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "search",
+    "Step 1",
+    "Search box",
+    "",
+    "Type 3 or more letters; after a short pause up to five places appear; tap one and the map moves there. Coordinates such as 35.36, 138.73 skip the search.",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22120%22%20font-family%3D%22sans-serif%22%20font-size%3D%2212%22%3E%3Crect%20width%3D%22320%22%20height%3D%22120%22%20fill%3D%22%23f4f6fb%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%22300%22%20height%3D%2228%22%20rx%3D%226%22%20fill%3D%22%23fff%22%20stroke%3D%22%232a6fdb%22%20stroke-width%3D%222%22/%3E%3Ctext%20x%3D%2220%22%20y%3D%2231%22%20fill%3D%22%23223%22%3ESnowd%3C/text%3E%3Cg%20fill%3D%22%23223%22%3E%3Ctext%20x%3D%2214%22%20y%3D%2262%22%3E1.%20Pause%200.4%20s%3C/text%3E%3Ctext%20x%3D%22120%22%20y%3D%2262%22%3E2.%20Photon%20finds%205%3C/text%3E%3Ctext%20x%3D%22236%22%20y%3D%2262%22%3E3.%20Tap%20one%3C/text%3E%3C/g%3E%3Ctext%20x%3D%2214%22%20y%3D%2296%22%20fill%3D%22%23556%22%3EThe%20map%20flies%20to%20the%20place.%20Draw%20box%20and%20Export%20work%20as%20before.%3C/text%3E%3C/svg%3E",
+     "alt": "A search box with Snowd typed, then three steps: pause, Photon finds five places, tap one",
+     "caption": "The search only moves the map; the export is untouched."
+    }
+   ],
+   [
+    "lock",
+    "Approve",
+    "You approve the plan",
+    "you",
+    "The build starts.",
+    "Send the approval line."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "chg",
+   "index.html, README.md (issue #7)",
+   "Search input, results list, coordinate parsing, error line; README step 1.",
+   null,
+   "Done when: node tests/search.test.js passes with stubbed Photon replies (this sandbox cannot reach Photon): Snowdon shows five results and choosing one moves the map there; 35.36, 138.73 moves the map with no request; an error shows \"Search unavailable\". All five earlier test files still pass.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "Acceptance tests",
+   "One test per approved design item, run before QA.",
+   null,
+   "1A: requests go to photon.komoot.io/api with limit=5. 2A: results appear after typing stops, without pressing anything, and an older search never overwrites a newer one.",
+   null,
+   null
+  ]
+ ],
+ "wrapup": {
+  "summary": "One step that adds place search to the exporter.",
+  "changing": "index.html and one README line.",
+  "blocking": "Your approval of this plan.",
+  "next": "After you approve, I build step 1.",
+  "todo": [
+   "Read the step.",
+   "Tap <b>Copy my reply</b> and send it."
+  ]
+ }
+}
