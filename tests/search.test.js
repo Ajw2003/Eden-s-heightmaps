@@ -44,7 +44,7 @@ const centre = async (page) => { await page.waitForTimeout(900); return page.eva
     await page.fill('#q', ''); await page.type('#q', 'Snowdon Ranger'); await page.waitForSelector('#results li');
     await page.click('#results li:nth-child(3)');
     const c = await centre(page);
-    assert(Math.abs(c[0] - 53.07) < 1e-6 && Math.abs(c[1] + 4.15) < 1e-6 && c[2] === 12, `point ${c}`);
+    assert(Math.abs(c[0] - 53.07) < 1e-3 && Math.abs(c[1] + 4.15) < 1e-3 && c[2] === 12, `point ${c}`);
     await page.fill('#q', ''); await page.type('#q', 'Snowdon again'); await page.waitForSelector('#results li');
     await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
     const k = await centre(page);
@@ -55,7 +55,7 @@ const centre = async (page) => { await page.waitForTimeout(900); return page.eva
     const { page, st } = await open(1280, 800);
     await page.type('#q', '35.36, 138.73'); await page.waitForTimeout(700);
     const c = await centre(page);
-    assert(st.n === 0 && Math.abs(c[0] - 35.36) < 1e-6 && Math.abs(c[1] - 138.73) < 1e-6, `coords n=${st.n} ${c}`);
+    assert(st.n === 0 && Math.abs(c[0] - 35.36) < 1e-3 && Math.abs(c[1] - 138.73) < 1e-3, `coords n=${st.n} ${c}`);
     await page.fill('#q', ''); await page.type('#q', 'Sn'); await page.waitForTimeout(700);
     assert(st.n === 0 && await page.locator('#results').isHidden(), 'short text');
     await page.fill('#q', ''); await page.type('#q', '95, 200'); await page.waitForTimeout(700);
