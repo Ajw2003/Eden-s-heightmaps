@@ -1,0 +1,104 @@
+{
+ "title": "Fix: heightmap steps and preview size",
+ "eyebrow": "Proposal · nothing built yet",
+ "pageType": "proposal",
+ "approval": "Design approved: heightmap smoothing",
+ "short": {
+  "lead": "Your heightmap is full size, but the free data has 1-metre steps that show as a maze; smoothing removes them, and I need you to pick how much.",
+  "hint": "Tap a step to see it.",
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "bulb",
+    "Found",
+    "Why it looked low resolution",
+    "",
+    "preview.png is shrunk on purpose (820 pixels for a 4097 export); heightmap.raw is the full 4097. The real problem: the source data stores whole metres, so slopes become 1 m stairs, and tile edges leave faint lines.",
+    "Nothing from you.",
+    {
+     "src": "../qa/heightmap-exporter/smoothing-compare.png",
+     "alt": "Three shaded views of the same Lake Louise slope: left with a maze of steps, middle smoothed over 10 metres, right smoothed over 20 metres",
+     "caption": "Left: today. Middle: 10 m smoothing. Right: 20 m smoothing. Lake Louise, 2049 export."
+    }
+   ],
+   [
+    "image",
+    "Also",
+    "Full-size preview",
+    "",
+    "preview.png becomes the same size as the heightmap, so what you see on your phone is what the engine gets.",
+    "Nothing from you."
+   ],
+   [
+    "lock",
+    "Approve",
+    "You approve it",
+    "you",
+    "A line in the decisions log.",
+    "Pick an option, then send the approval line."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "chg",
+   "heightmap.js",
+   "Smooths the stitched heights before resizing; preview at full size.",
+   null,
+   "The smoothing width is a named setting at the top of heightmap.js, so it can be changed later without hunting through code. The highest point drops by a few metres at most (4 m at Lake Louise with 10 m smoothing), and the settings note reports the new value.",
+   [
+    "Maze of 1 m steps and faint tile lines; preview 820 px.",
+    "Smooth slopes; preview at full size.",
+    "Terrain you can sculpt on without fighting artefacts."
+   ],
+   null
+  ]
+ ],
+ "choices": [
+  [
+   "first",
+   "How much smoothing?",
+   [
+    [
+     "A",
+     "10 m",
+     1,
+     "Removes the steps and tile lines, keeps creek beds and ridges. Peak drops 4 m at Lake Louise."
+    ],
+    [
+     "B",
+     "20 m",
+     0,
+     "Even softer; small creeks fade. Peak drops 9 m at Lake Louise."
+    ],
+    [
+     "C",
+     "A slider on the page (0 to 30 m)",
+     0,
+     "You choose per export; one more control on the panel."
+    ]
+   ],
+   "A, because it fixes the artefacts while keeping the detail the 30 m data really has."
+  ]
+ ],
+ "wrapup": {
+  "summary": "A fix for the heightmap's step artefacts and its small preview.",
+  "changing": "heightmap.js smoothing and preview size.",
+  "blocking": "Your pick of smoothing strength.",
+  "next": "After you approve, I fix it and re-test the Lake Louise export.",
+  "todo": [
+   "Look at the three pictures.",
+   "Pick an option under Your choices.",
+   "Tap <b>Copy my reply</b> and send it."
+  ]
+ }
+}
