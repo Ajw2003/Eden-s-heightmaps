@@ -22,3 +22,4 @@
 - aj asked for place search. Wrote the proposal `docs/plans/location-search.html` and applied 6 reviewer fixes. Waiting on aj's two picks.
 - aj approved the location search design (1A 2A). Opened issue #6 (Location search) with sub-issue #7 (Search box). Wrote the build plan `docs/plans/location-search-build.html` and applied 4 reviewer fixes.
 - Location search built and merged (#7). After fixing the test tolerance, all 6 test files pass in my own runs. The acceptance round passed 4 of 4. Logged 2 decisions (out-of-range numbers are searched as text; zoom buttons moved to the bottom right) and 1 deviation (the map-centre tolerance is 0.001 degrees). QA page: `docs/plans/location-search-qa.html`. Issues #6 and #7 are moved to needs review.
+- The Pages build succeeded with location search (run 46188388446). Sent aj `docs/plans/location-search-qa.html`.
