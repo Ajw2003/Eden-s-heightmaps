@@ -1,6 +1,10 @@
 // Heightmap export: fetch Terrarium tiles, stitch, resample, write files. Classic script, works from file://.
 (function () {
   var TILE_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+  var SATELLITE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  var SATELLITE_MAX_ZOOM = 18, SATELLITE_MAX_SIZE = 4096;
+  var PROTOTYPE_NOTE = 'Prototyping only: Esri imagery may not ship in a game you sell.';
+  var SATELLITE_CREDIT = 'Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
   var MAX_ZOOM = 15;          // finest zoom the data has
   var MAX_TILES = 256;        // most tiles one export may fetch
   var DATA_RESOLUTION_M = 30; // source data resolution
@@ -30,10 +34,11 @@
 
   function sideMetres(bounds) { return (bounds.north - bounds.south) * M_PER_DEG; }
 
-  function pickZoom(bounds, size) {
+  function pickZoom(bounds, size, maxZoom) {
+    maxZoom = maxZoom || MAX_ZOOM;
     var mpp = sideMetres(bounds) / (size - 1), cos = Math.cos((bounds.north + bounds.south) / 2 * Math.PI / 180);
     var z = 0;
-    while (z < MAX_ZOOM && 156543.03392 * cos / Math.pow(2, z) > mpp) z++;
+    while (z < maxZoom && 156543.03392 * cos / Math.pow(2, z) > mpp) z++;
     var steppedDown = false;
     while (z > 0 && tileCount(bounds, z) > MAX_TILES) { z--; steppedDown = true; }
     return { zoom: z, steppedDown: steppedDown };
@@ -142,6 +147,7 @@
     }
     L.push('');
     if (o.warnings && o.warnings.length) { L.push('Warnings'); o.warnings.forEach(function (w) { L.push('  ' + w); }); L.push(''); }
+    if (o.satellite) L.push('Satellite texture', '  satellite.jpg, ' + o.satellite + ' x ' + o.satellite + ' pixels, same box, north up', '  ' + PROTOTYPE_NOTE, '  ' + SATELLITE_CREDIT, '');
     L.push(CREDITS, '');
     return L.join('\n');
   }
@@ -169,6 +175,33 @@
     var cv = new OffscreenCanvas(256, 256), ctx = cv.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(bmp, 0, 0);
     return ctx.getImageData(0, 0, 256, 256).data;
+  }
+
+  // Stitch satellite tiles, crop the box region, scale to out x out, return JPEG bytes.
+  async function satelliteJpeg(b, out, onProgress) {
+    var pz = pickZoom(b, out, SATELLITE_MAX_ZOOM), z = pz.zoom, rg = tileRange(b, z);
+    var cv = new OffscreenCanvas((rg.x1 - rg.x0 + 1) * 256, (rg.y1 - rg.y0 + 1) * 256), ctx = cv.getContext('2d');
+    var jobs = [], next = 0, done = 0;
+    for (var ty = rg.y0; ty <= rg.y1; ty++) for (var tx = rg.x0; tx <= rg.x1; tx++) jobs.push([tx, ty]);
+    async function worker() {
+      while (next < jobs.length) {
+        var j = jobs[next++], name = z + '/' + j[0] + '/' + j[1], resp;
+        try { resp = await fetch(SATELLITE_URL.replace('{z}', z).replace('{y}', j[1]).replace('{x}', j[0])); }
+        catch (e) { throw new Error('Satellite tile ' + name + ' failed to download: ' + e.message); }
+        if (!resp.ok) throw new Error('Satellite tile ' + name + ' failed: HTTP ' + resp.status);
+        var bmp;
+        try { bmp = await createImageBitmap(await resp.blob()); }
+        catch (e) { throw new Error('Satellite tile ' + name + ' could not be decoded'); }
+        ctx.drawImage(bmp, (j[0] - rg.x0) * 256, (j[1] - rg.y0) * 256);
+        onProgress('Fetching satellite tiles ' + (++done) + '/' + jobs.length);
+      }
+    }
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+    var nw = lngLatToPixel(b.west, b.north, z), se = lngLatToPixel(b.east, b.south, z);
+    var o = new OffscreenCanvas(out, out), octx = o.getContext('2d');
+    octx.imageSmoothingQuality = 'high';
+    octx.drawImage(cv, nw.x - rg.x0 * 256, nw.y - rg.y0 * 256, se.x - nw.x, se.y - nw.y, 0, 0, out, out);
+    return new Uint8Array(await (await o.convertToBlob({ type: 'image/jpeg', quality: 0.9 })).arrayBuffer());
   }
 
   async function hillshadePng(heights, size, cell) {
@@ -213,6 +246,12 @@
     onProgress('Resampling…', warnings);
     var heights = sampleGrid(grid, W, H, rg.x0 * 256, rg.y0 * 256, b, zoom, size);
     var n = normalise(heights);
+    var satOut = Math.min(size, SATELLITE_MAX_SIZE), satJpg = null;
+    if (state.satellite) {
+      if (satOut < size) warnings.push('Satellite texture capped at ' + SATELLITE_MAX_SIZE + ' x ' + SATELLITE_MAX_SIZE + ' pixels (heightmap is ' + size + ').');
+      try { satJpg = await satelliteJpeg(b, satOut, function (m) { onProgress(m, warnings); }); }
+      catch (e) { warnings.push('Satellite texture not saved. ' + e.message); }
+    }
     onProgress('Writing files…', warnings);
     if (state.engine === 'unity') {
       // Unity's heights array starts at the terrain's south edge (unverified), so rows go south-first.
@@ -220,13 +259,14 @@
     } else {
       download('heightmap.png', await encodePng16(n.u16, size), 'image/png');
     }
-    download('terrain-settings.txt', settingsText({ engine: state.engine, size: size, lowest: n.lowest, highest: n.highest, sideMetres: side, bounds: b, zoom: zoom, warnings: warnings }), 'text/plain');
+    download('terrain-settings.txt', settingsText({ engine: state.engine, size: size, lowest: n.lowest, highest: n.highest, sideMetres: side, bounds: b, zoom: zoom, warnings: warnings, satellite: state.satellite ? satOut : 0 }), 'text/plain');
     download('preview.png', await hillshadePng(heights, size, side / (size - 1)), 'image/png');
+    if (satJpg) download('satellite.jpg', satJpg, 'image/jpeg');
     return { warnings: warnings, lowest: n.lowest, highest: n.highest };
   }
 
   var Heightmap = {
-    TILE_URL: TILE_URL, MAX_ZOOM: MAX_ZOOM, MAX_TILES: MAX_TILES, DATA_RESOLUTION_M: DATA_RESOLUTION_M,
+    TILE_URL: TILE_URL, SATELLITE_URL: SATELLITE_URL, MAX_ZOOM: MAX_ZOOM, MAX_TILES: MAX_TILES, DATA_RESOLUTION_M: DATA_RESOLUTION_M,
     decodeTerrarium: decodeTerrarium, lngLatToPixel: lngLatToPixel, pickZoom: pickZoom, sampleGrid: sampleGrid,
     normalise: normalise, encodeRaw: encodeRaw, encodePng16: encodePng16, settingsText: settingsText, export: exportHeightmap
   };

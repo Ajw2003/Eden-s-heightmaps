@@ -45,6 +45,10 @@
     <label for="size">Size (pixels per side)</label>
     <select id="size"></select>
   </div>
+  <div>
+    <label><input type="checkbox" id="satellite"> Satellite texture (prototyping only)</label>
+    <p class="readout" id="satnote">Prototyping only: Esri imagery may not ship in a game you sell.</p>
+  </div>
   <p class="readout" id="box" aria-live="polite">Box: draw a box on the map</p>
   <p class="readout" id="mpp"></p>
   <button id="export" type="button" disabled>Export</button>
@@ -56,7 +60,7 @@
 (function () {
   var SIZES = { unity: [513, 1025, 2049, 4097], unreal: [505, 1009, 2017, 4033, 8129] };
   var DEFAULT = { unity: 1025, unreal: 1009 };
-  var state = { bounds: null, engine: 'unity', size: 1025 };
+  var state = { bounds: null, engine: 'unity', size: 1025, satellite: false };
 
   var map = L.map('map').setView([35.3606, 138.7274], 11);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -118,6 +122,7 @@
     r.addEventListener('change', function () { state.engine = r.value; refreshSizes(); refreshReadout(); });
   });
   sizeSel.addEventListener('change', function () { state.size = +sizeSel.value; refreshReadout(); });
+  document.getElementById('satellite').addEventListener('change', function (e) { state.satellite = e.target.checked; });
   var statusOut = document.getElementById('status');
   exportBtn.addEventListener('click', function () {
     var warn = [];

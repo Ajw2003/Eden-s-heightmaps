@@ -1,6 +1,6 @@
 # Heightmap exporter
 
-The status is partly built: the map page (#2) and the height export (#3) work; the satellite texture (#4) and the import guide (#5) are still to come. Tracking issue: #1 (Heightmap exporter: real places to Unity and Unreal terrain).
+The status is partly built: the map page (#2) and the height export (#3) work; the satellite texture (#4) works; the import guide (#5) is still to come. Tracking issue: #1 (Heightmap exporter: real places to Unity and Unreal terrain).
 
 ## Flow
 1. `index.html` shows a Leaflet map over OpenStreetMap tiles. You drag a box on it, and the box is held square.
@@ -22,3 +22,8 @@ The status is partly built: the map page (#2) and the height export (#3) work; t
 - Size options. Unity: 513, 1025, 2049, 4097. Unreal: 505, 1009, 2017, 4033, 8129.
 - The page warns when the export's metres per pixel is finer than the source tile's metres per pixel.
 - One export is limited to a set number of tiles, which is a setting at the top of `heightmap.js`.
+
+## Satellite texture (prototyping only)
+- Optional checkbox, off by default. Tiles come from `SATELLITE_URL` (Esri World_Imagery, y before x), zoom picked so tile resolution is at most the output metres per pixel, capped at 18 and stepped down to `MAX_TILES`.
+- Output is `satellite.jpg` (quality 0.9), heightmap size capped at 4096, same square box, north up. A cap or a failed tile is reported in the status; a failed tile never blocks the heightmap files.
+- Esri imagery may not ship in a game you sell. `terrain-settings.txt` carries that line and the Esri credit when ticked.
