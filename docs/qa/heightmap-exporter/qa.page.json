@@ -1,0 +1,127 @@
+{
+ "title": "QA: heightmap exporter",
+ "eyebrow": "QA · steps for you to follow",
+ "pageType": "qa",
+ "short": {
+  "lead": "The heightmap exporter is built and every automated test passes; you check that its files import correctly into Unity or Unreal, which I cannot run here.",
+  "hint": "Tap a step to see what to do.",
+  "key": [
+   [
+    "Checked by me",
+    ""
+   ],
+   [
+    "Your test",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "flask",
+    "Checked",
+    "Real Mount Fuji export",
+    "",
+    "A scripted browser exported Fuji from the live elevation data. The highest point came out at 3,758.8 m; the real summit is 3,776 m.",
+    "Nothing from you.",
+    {
+     "src": "fuji-preview.png",
+     "alt": "Shaded relief of Mount Fuji showing the summit crater and radial ridges",
+     "caption": "The exported preview.png for Mount Fuji."
+    }
+   ],
+   [
+    "flask",
+    "Checked",
+    "Map page, files and satellite option",
+    "",
+    "Five test files pass: square box, size lists, Unity .raw size, 16-bit Unreal .png read back, satellite on and off, and a failed satellite tile.",
+    "Nothing from you.",
+    {
+     "src": "../../images/2-box-drawn.png",
+     "alt": "The exporter page with a square box drawn and the side panel filled in",
+     "caption": "The map is blank here only because this sandbox cannot reach OpenStreetMap."
+    }
+   ],
+   [
+    "hand",
+    "Your test",
+    "Export a place you know",
+    "you",
+    "Open index.html, draw a box over a place you know, export it for your engine, and look at preview.png.",
+    "Follow the steps in Wrap-up."
+   ],
+   [
+    "hand",
+    "Your test",
+    "Import into your engine",
+    "you",
+    "Follow the README section for Unity or Unreal, using the numbers in terrain-settings.txt. Check that the terrain is not mirrored and the height looks right.",
+    "Follow the steps in Wrap-up."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "new",
+   "index.html and vendor/leaflet/",
+   "The map page with the square box, engine and size picker.",
+   null,
+   "Tested by tests/map-page.test.js: the box stays square within 1%, and the size lists are 513 to 4097 for Unity and 505 to 8129 for Unreal.",
+   null,
+   null
+  ],
+  [
+   "new",
+   "heightmap.js",
+   "Downloads the elevation data and writes the heightmap, settings note and preview.",
+   null,
+   "Tested by tests/heightmap.test.js and tests/export.test.js. One change from the plan: a box too big for 256 tiles now uses coarser data with a warning, instead of being refused. It is logged in the ledger.",
+   null,
+   null
+  ],
+  [
+   "new",
+   "Satellite texture option",
+   "Saves satellite.jpg, for prototyping only.",
+   null,
+   "Tested by tests/satellite.test.js with fake Esri tiles, because this sandbox cannot reach Esri.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "README.md and docs/images/",
+   "Step-by-step guide for exporting and importing into both engines.",
+   null,
+   "tests/readme-screenshots.js retakes the guide's screenshots from the live page.",
+   null,
+   null
+  ]
+ ],
+ "qa": {
+  "feature": "heightmap exporter",
+  "base": "origin/main",
+  "unverified": [
+   "Importing into Unity and Unreal: there is no engine in this sandbox.",
+   "Unity row order (Flip Vertically off) and the Unreal Z scale formula: both come from memory and are marked unverified in terrain-settings.txt.",
+   "Real OpenStreetMap and Esri tiles: this sandbox cannot reach them, so the tests used fake tiles.",
+   "Whether the satellite picture lines up exactly with the terrain: only its size was tested.",
+   "Drawing the box by touch on a phone, and the page in dark mode."
+  ],
+  "files": {}
+ },
+ "wrapup": {
+  "summary": "A browser page that turns any real place into a Unity or Unreal heightmap.",
+  "changing": "Adds index.html, heightmap.js, vendor/leaflet/, the tests/ folder and a full README.",
+  "blocking": "Your import test in Unity or Unreal.",
+  "next": "On a pass, a pull request is opened.",
+  "todo": [
+   "Open index.html from the repository in your browser. Expect the street map with the side panel.",
+   "Press Draw box and drag over a place you know. Expect a square box and its size in km.",
+   "Choose your engine and press Export. Expect four downloads and the status \"Done. Files downloaded.\"",
+   "Open preview.png. Expect the shaded shape of the place you chose.",
+   "Import the heightmap using the README steps for your engine. Expect the terrain to match the preview, not mirrored, with sensible height.",
+   "Tap <b>Copy my reply</b> and send it, noting anything that looked wrong."
+  ]
+ }
+}

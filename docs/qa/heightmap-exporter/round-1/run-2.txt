@@ -1,0 +1,10 @@
+command: node tests/satellite.test.js
+exit code: 0
+--- stdout ---
+ticked: satellite.jpg 513x513 bytes 47458 tile requests 16
+unticked: no satellite.jpg, no satellite section, no Esri requests
+failed tile: heightmap still saved; status: Done. Files downloaded. This size is finer than the ~30 m source data; extra detail is smoothed, not real. Satellite texture not saved. Satellite tile 13/7251/3233 failed: HTTP 404
+satellite.test.js: all passed
+
+--- stderr ---
+

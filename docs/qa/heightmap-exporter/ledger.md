@@ -13,6 +13,7 @@ Every change from the approved build plan, and every question parked instead of 
 
 | # | Step | The plan said | What was done | Why | How to undo |
 |---|---|---|---|---|---|
+| D1 | #3 Height export | Refuse an export over the tile limit | Uses coarser elevation data and shows a warning instead of refusing | Refusing would make the largest Unreal size (8129) unusable for any box wider than a few kilometres | Change pickZoom in heightmap.js to throw instead of stepping down |
 
 ## Parked decisions
 
