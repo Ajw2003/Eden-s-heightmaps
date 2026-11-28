@@ -11,3 +11,4 @@
 - Wrote the system doc `docs/4-systems/heightmap-exporter.md` and the build plan page `docs/plans/heightmap-exporter-build.html`, with 7 reviewer fixes applied.
 - Waiting on aj: "Build plan approved: heightmap exporter".
 - Step 1 built and merged: `index.html` map page with a square box and the engine size picker (issue #2). `node tests/map-page.test.js` printed PASS.
+- Step 2 (height export, #3) handed to a builder. Added `.gitignore` so helper worktrees stay out of commits.
