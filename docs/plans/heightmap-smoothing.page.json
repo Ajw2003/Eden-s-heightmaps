@@ -4,7 +4,7 @@
  "pageType": "proposal",
  "approval": "Design approved: heightmap smoothing",
  "short": {
-  "lead": "Your heightmap is full size, but the free data has 1-metre steps that show as a maze; smoothing removes them, and I need you to pick how much.",
+  "lead": "Your heightmap is full size, but the free data has 1-metre steps that show as a maze; smoothing mostly removes them, and I need you to pick how much.",
   "hint": "Tap a step to see it.",
   "key": [
    [
@@ -22,7 +22,7 @@
     "Found",
     "Why it looked low resolution",
     "",
-    "preview.png is shrunk on purpose (820 pixels for a 4097 export); heightmap.raw is the full 4097. The real problem: the source data stores whole metres, so slopes become 1 m stairs, and tile edges leave faint lines.",
+    "preview.png is shrunk on purpose (820 pixels for a 4097 export); heightmap.raw is the full 4097. The real problem: the free tiles were made from coarse data rounded to whole metres, so slopes become 1 m stairs, and tile edges leave faint lines about every 680 pixels.",
     "Nothing from you.",
     {
      "src": "../qa/heightmap-exporter/smoothing-compare.png",
@@ -35,7 +35,7 @@
     "Also",
     "Full-size preview",
     "",
-    "preview.png becomes the same size as the heightmap, so what you see on your phone is what the engine gets.",
+    "preview.png becomes the same size as the heightmap, up to 4096 pixels (an 8129 export gets a 4065-pixel preview, every second point), so a phone can still make it.",
     "Nothing from you."
    ],
    [
@@ -52,12 +52,12 @@
   [
    "chg",
    "heightmap.js",
-   "Smooths the stitched heights before resizing; preview at full size.",
+   "Smooths the stitched heights before resizing; preview at full size up to 4096 pixels.",
    null,
-   "The smoothing width is a named setting at the top of heightmap.js, so it can be changed later without hunting through code. The highest point drops by a few metres at most (4 m at Lake Louise with 10 m smoothing), and the settings note reports the new value.",
+   "The smoothing width is a named setting in metres at the top of heightmap.js, turned into tile pixels for each export's zoom and latitude. The highest point drops a little: 4 m at Lake Louise with 10 m smoothing, 9 m with 20 m (one place measured). The settings note reports the new value.",
    [
     "Maze of 1 m steps and faint tile lines; preview 820 px.",
-    "Smooth slopes; preview at full size.",
+    "Smooth slopes; preview at full size up to 4096 pixels.",
     "Terrain you can sculpt on without fighting artefacts."
    ],
    null
@@ -72,7 +72,7 @@
      "A",
      "10 m",
      1,
-     "Removes the steps and tile lines, keeps creek beds and ridges. Peak drops 4 m at Lake Louise."
+     "Removes most steps and the tile lines (faint lines stay on gentle slopes), keeps creek beds and ridges. Peak drops 4 m at Lake Louise."
     ],
     [
      "B",
