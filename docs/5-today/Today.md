@@ -20,3 +20,4 @@
 - QA page: `docs/plans/qa.html`. Issues #1 to #5 are moved to `needs review`.
 - aj made the repository public and turned on GitHub Pages from `ccr-b2c11e22-3y7r7x`. The Pages build (run 46185253512) succeeded. Live link: https://ajw2003.github.io/Eden-s-heightmaps/ (this sandbox cannot open it). Added the link to the README.
 - aj asked for place search. Wrote the proposal `docs/plans/location-search.html` and applied 6 reviewer fixes. Waiting on aj's two picks.
+- aj approved the location search design (1A 2A). Opened issue #6 (Location search) with sub-issue #7 (Search box). Wrote the build plan `docs/plans/location-search-build.html` and applied 4 reviewer fixes.
