@@ -1,10 +1,10 @@
 {
  "title": "Real-world heightmap exporter for Unity and Unreal",
- "eyebrow": "Proposal \u00b7 nothing built yet",
+ "eyebrow": "Proposal · nothing built yet",
  "pageType": "proposal",
  "approval": "Design approved: heightmap exporter",
  "short": {
-  "lead": "A web page where you draw a box on a world map and download a heightmap your engine imports directly; I need you to pick the three options below.",
+  "lead": "A web page where you draw a box on a world map and download a heightmap your engine imports directly; I need you to answer the four questions below.",
   "hint": "Tap a step to see it.",
   "key": [
    [
@@ -22,7 +22,7 @@
     "Idea",
     "Draw a box, get terrain",
     "",
-    "A heightmap (a greyscale picture where brightness means height) of any real place, sized for your engine.",
+    "A heightmap of any real place, sized for your engine: a greyscale picture where brighter means higher.",
     "Nothing from you.",
     {
      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Cg%20stroke%3D%22%23334%22%20fill%3D%22none%22%20stroke-width%3D%221.5%22%3E%0A%3Crect%20x%3D%2210%22%20y%3D%2240%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23dfeedd%22/%3E%3Crect%20x%3D%2225%22%20y%3D%2255%22%20width%3D%2230%22%20height%3D%2230%22%20fill%3D%22none%22%20stroke%3D%22%23c33%22%20stroke-dasharray%3D%223%202%22/%3E%0A%3Crect%20x%3D%2295%22%20y%3D%2240%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23fff%22/%3E%0A%3Crect%20x%3D%22180%22%20y%3D%2240%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23222%22/%3E%0A%3Crect%20x%3D%22255%22%20y%3D%2240%22%20width%3D%2255%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23e3eafc%22/%3E%0A%3Cpath%20d%3D%22M72%2070h20M157%2070h20M242%2070h10%22%20stroke-width%3D%222%22%20marker-end%3D%22url%28%23a%29%22/%3E%3C/g%3E%0A%3Cdefs%3E%3Cmarker%20id%3D%22a%22%20markerWidth%3D%226%22%20markerHeight%3D%226%22%20refX%3D%225%22%20refY%3D%223%22%20orient%3D%22auto%22%3E%3Cpath%20d%3D%22M0%200L6%203L0%206z%22%20fill%3D%22%23334%22/%3E%3C/marker%3E%3C/defs%3E%0A%3Cg%20fill%3D%22%237a5%22%3E%3Crect%20x%3D%22100%22%20y%3D%2245%22%20width%3D%2224%22%20height%3D%2224%22/%3E%3Crect%20x%3D%22126%22%20y%3D%2245%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23a86%22/%3E%3Crect%20x%3D%22100%22%20y%3D%2271%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23a86%22/%3E%3Crect%20x%3D%22126%22%20y%3D%2271%22%20width%3D%2224%22%20height%3D%2224%22/%3E%3C/g%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23111%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23eee%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Cpath%20d%3D%22M185%2095%20Q200%2050%20210%2070%20T235%2050%20V95z%22%20fill%3D%22url%28%23g%29%22/%3E%0A%3Cpath%20d%3D%22M260%2095%20L272%2065%20L282%2080%20L292%2055%20L305%2095z%22%20fill%3D%22%236a8%22/%3E%0A%3Cg%20fill%3D%22%23223%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%2240%22%20y%3D%22118%22%3E1.%20Draw%20a%20box%3C/text%3E%3Ctext%20x%3D%22125%22%20y%3D%22118%22%3E2.%20Fetch%20tiles%3C/text%3E%3Ctext%20x%3D%22210%22%20y%3D%22118%22%3E3.%2016-bit%20map%3C/text%3E%3Ctext%20x%3D%22282%22%20y%3D%22118%22%3E4.%20Engine%3C/text%3E%3C/g%3E%0A%3Ctext%20x%3D%22160%22%20y%3D%22150%22%20text-anchor%3D%22middle%22%20fill%3D%22%23556%22%3EAll%20in%20your%20browser.%20No%20account%2C%20no%20key%2C%20no%20server.%3C/text%3E%3C/svg%3E",
@@ -35,7 +35,7 @@
     "Screen",
     "One page, one button",
     "",
-    "A map on the left, settings on the right: pick the engine and the size, then press Export.",
+    "A map on the left, settings on the right: pick the engine and the size, then press Export. The box stays square, because engine heightmaps are square.",
     "Nothing from you.",
     {
      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%22210%22%20height%3D%22164%22%20rx%3D%226%22%20fill%3D%22%23cfe3c8%22%20stroke%3D%22%2399a%22/%3E%0A%3Cpath%20d%3D%22M8%20120%20Q60%2090%20110%20110%20T218%2080%22%20stroke%3D%22%238ab%22%20stroke-width%3D%226%22%20fill%3D%22none%22/%3E%0A%3Crect%20x%3D%2260%22%20y%3D%2245%22%20width%3D%2290%22%20height%3D%2270%22%20fill%3D%22%23c33%22%20fill-opacity%3D%22.12%22%20stroke%3D%22%23c33%22%20stroke-width%3D%222%22/%3E%0A%3Ctext%20x%3D%22105%22%20y%3D%2240%22%20text-anchor%3D%22middle%22%20fill%3D%22%23c33%22%3E8.2%20km%20x%206.4%20km%3C/text%3E%0A%3Crect%20x%3D%22226%22%20y%3D%228%22%20width%3D%2286%22%20height%3D%22164%22%20rx%3D%226%22%20fill%3D%22%23fff%22%20stroke%3D%22%2399a%22/%3E%0A%3Cg%20fill%3D%22%23223%22%3E%3Ctext%20x%3D%22234%22%20y%3D%2226%22%20font-weight%3D%22bold%22%3EEngine%3C/text%3E%0A%3Crect%20x%3D%22234%22%20y%3D%2232%22%20width%3D%2234%22%20height%3D%2216%22%20rx%3D%223%22%20fill%3D%22%23335%22/%3E%3Ctext%20x%3D%22251%22%20y%3D%2244%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EUnity%3C/text%3E%0A%3Crect%20x%3D%22272%22%20y%3D%2232%22%20width%3D%2234%22%20height%3D%2216%22%20rx%3D%223%22%20fill%3D%22%23ddd%22/%3E%3Ctext%20x%3D%22289%22%20y%3D%2244%22%20text-anchor%3D%22middle%22%3EUnreal%3C/text%3E%0A%3Ctext%20x%3D%22234%22%20y%3D%2268%22%20font-weight%3D%22bold%22%3ESize%3C/text%3E%3Crect%20x%3D%22234%22%20y%3D%2274%22%20width%3D%2272%22%20height%3D%2216%22%20rx%3D%223%22%20fill%3D%22%23eee%22/%3E%3Ctext%20x%3D%22240%22%20y%3D%2286%22%3E1025%20x%201025%3C/text%3E%0A%3Ctext%20x%3D%22234%22%20y%3D%22108%22%3ELow%20112%20m%3C/text%3E%3Ctext%20x%3D%22234%22%20y%3D%22122%22%3EHigh%201%2C344%20m%3C/text%3E%0A%3Crect%20x%3D%22234%22%20y%3D%22140%22%20width%3D%2272%22%20height%3D%2222%22%20rx%3D%224%22%20fill%3D%22%232a7%22/%3E%3Ctext%20x%3D%22270%22%20y%3D%22155%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%20font-weight%3D%22bold%22%3EExport%3C/text%3E%3C/g%3E%3C/svg%3E",
@@ -47,11 +47,11 @@
     "file",
     "Output",
     "Three files per export",
-    "",
-    "The heightmap, a settings note with the numbers to type into the engine, and a preview.",
+    "Three files per export, as three downloads",
+    "The heightmap, a settings note with the numbers to type into the engine, and a preview. The settings note also carries the data credits you must show in your game.",
     "Nothing from you.",
     {
-     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Cg%20fill%3D%22%23223%22%3E%3Ctext%20x%3D%2214%22%20y%3D%2224%22%20font-weight%3D%22bold%22%3EThe%20download%20holds%3C/text%3E%0A%3Crect%20x%3D%2214%22%20y%3D%2236%22%20width%3D%22292%22%20height%3D%2236%22%20rx%3D%225%22%20fill%3D%22%23fff%22%20stroke%3D%22%2399a%22/%3E%3Ctext%20x%3D%2224%22%20y%3D%2252%22%20font-weight%3D%22bold%22%3Eheightmap.raw%20/%20.png%3C/text%3E%3Ctext%20x%3D%2224%22%20y%3D%2265%22%20fill%3D%22%23556%22%3E16-bit%20greyscale%2C%20black%20%3D%20lowest%20point%3C/text%3E%0A%3Crect%20x%3D%2214%22%20y%3D%2280%22%20width%3D%22292%22%20height%3D%2236%22%20rx%3D%225%22%20fill%3D%22%23fff%22%20stroke%3D%22%2399a%22/%3E%3Ctext%20x%3D%2224%22%20y%3D%2296%22%20font-weight%3D%22bold%22%3Eterrain-settings.txt%3C/text%3E%3Ctext%20x%3D%2224%22%20y%3D%22109%22%20fill%3D%22%23556%22%3Ewidth%2C%20length%2C%20height%20in%20metres%20to%20type%20in%3C/text%3E%0A%3Crect%20x%3D%2214%22%20y%3D%22124%22%20width%3D%22292%22%20height%3D%2236%22%20rx%3D%225%22%20fill%3D%22%23fff%22%20stroke%3D%22%2399a%22/%3E%3Ctext%20x%3D%2224%22%20y%3D%22140%22%20font-weight%3D%22bold%22%3Epreview.png%3C/text%3E%3Ctext%20x%3D%2224%22%20y%3D%22153%22%20fill%3D%22%23556%22%3Eshaded%20picture%20to%20check%20it%20is%20the%20right%20place%3C/text%3E%3C/g%3E%3C/svg%3E",
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Cg%20fill%3D%22%23223%22%3E%3Ctext%20x%3D%2214%22%20y%3D%2224%22%20font-weight%3D%22bold%22%3EThe%20download%20holds%3C/text%3E%0A%3Crect%20x%3D%2214%22%20y%3D%2236%22%20width%3D%22292%22%20height%3D%2236%22%20rx%3D%225%22%20fill%3D%22%23fff%22%20stroke%3D%22%2399a%22/%3E%3Ctext%20x%3D%2224%22%20y%3D%2252%22%20font-weight%3D%22bold%22%3Eheightmap.raw%20/%20.png%3C/text%3E%3Ctext%20x%3D%2224%22%20y%3D%2265%22%20fill%3D%22%23556%22%3E16-bit%20greyscale%2C%20black%20%3D%20lowest%20point%3C/text%3E%0A%3Crect%20x%3D%2214%22%20y%3D%2280%22%20width%3D%22292%22%20height%3D%2236%22%20rx%3D%225%22%20fill%3D%22%23fff%22%20stroke%3D%22%2399a%22/%3E%3Ctext%20x%3D%2224%22%20y%3D%2296%22%20font-weight%3D%22bold%22%3Eterrain-settings.txt%3C/text%3E%3Ctext%20x%3D%2224%22%20y%3D%22109%22%20fill%3D%22%23556%22%3EUnity%3A%20width/length/height.%20Unreal%3A%20X/Y/Z%20scale%3C/text%3E%0A%3Crect%20x%3D%2214%22%20y%3D%22124%22%20width%3D%22292%22%20height%3D%2236%22%20rx%3D%225%22%20fill%3D%22%23fff%22%20stroke%3D%22%2399a%22/%3E%3Ctext%20x%3D%2224%22%20y%3D%22140%22%20font-weight%3D%22bold%22%3Epreview.png%3C/text%3E%3Ctext%20x%3D%2224%22%20y%3D%22153%22%20fill%3D%22%23556%22%3Eshaded%20picture%20to%20check%20it%20is%20the%20right%20place%3C/text%3E%3C/g%3E%3C/svg%3E",
      "alt": "List of the three exported files: heightmap, terrain settings text, preview picture",
      "caption": "The settings note stops the terrain coming out squashed or stretched."
     }
@@ -70,13 +70,13 @@
   [
    "new",
    "Heightmap exporter page (index.html)",
-   "The tool itself: one file you double-click to open.",
+   "The tool itself: one page you open in your browser.",
    null,
-   "Fetches free elevation tiles for the box you draw, stitches them, resamples to the engine's size, and saves 16-bit data. Unity gets a .raw file (sizes 513, 1025, 2049, 4097). Unreal gets a 16-bit .png (sizes 505, 1009, 2017, 4033, 8129), because those are the sizes each engine accepts without padding.",
+   "Fetches free elevation tiles for the box you draw, stitches them, resamples to the engine's size, and saves 16-bit data. Unity gets a .raw file (sizes 513, 1025, 2049, 4097). Unreal gets a 16-bit .png (sizes 505, 1009, 2017, 4033, 8129), because those are the sizes each engine accepts without padding. The page warns when the chosen size is finer than the data can show, and caps the box size so the browser does not run out of memory.",
    [
     "The repository holds only a README.",
-    "One page plus a small script that does the maths.",
-    "You go from a place name to terrain in about a minute."
+    "One HTML page with its script inside it, so it opens straight from disk.",
+    "You go from a box on the map to terrain in about a minute."
    ],
    null
   ],
@@ -85,7 +85,7 @@
    "How-to guide (README)",
    "Step-by-step import instructions for Unity and Unreal, with screenshots.",
    null,
-   "Covers which import box to tick (Unity: 16-bit, Windows byte order) and where the metres from the settings note go.",
+   "Covers the Unity import settings (16-bit, Windows byte order, resolution from terrain-settings.txt, and the flip setting checked against a real export) and where the numbers go (Unity: width, length and height in metres; Unreal: X/Y/Z scale).",
    [
     "The README is one line.",
     "A guide for both engines.",
@@ -103,7 +103,7 @@
      "A",
      "Free open data (AWS Terrain Tiles)",
      1,
-     "No account, no key, no cost. About 30 m detail worldwide and finer in parts of the US and Europe. I checked it answers from here and allows browser downloads."
+     "No account, no key, no cost. About 30 m detail between 60°N and 56°S (coarser near the poles), finer in parts of the US and Europe. I checked it answers from here and allows browser downloads."
     ],
     [
      "B",
@@ -118,7 +118,7 @@
      "Cleaner data with fewer artefacts, but you need a free account and API key."
     ]
    ],
-   "A is the only option that is free, needs no sign-up and is allowed for game use; the map you draw on still looks like Google Maps."
+   "A is the only option that is free, needs no sign-up and is allowed for game use."
   ],
   [
    "second",
@@ -159,16 +159,41 @@
      "B",
      "Add a satellite texture",
      0,
-     "Looks great on the terrain, but most free imagery forbids commercial games, so it would be for prototyping only."
+     "Looks great on the terrain, but sharp free imagery (Esri, Bing, Google) forbids games you sell; Sentinel-2 allows it but is only 10 m per pixel."
     ]
    ],
-   "A, because the satellite picture's licence would stop you shipping a game with it."
+   "A, because sharp satellite imagery would stop you selling the game, and the free alternative is blurry."
+  ],
+  [
+   "fourth",
+   "Which background map do you draw the box on?",
+   [
+    [
+     "A",
+     "OpenStreetMap street map",
+     1,
+     "No key, free, needs only a small credit line on the map."
+    ],
+    [
+     "B",
+     "Esri satellite view",
+     0,
+     "No key and shows real ground, but only for light use and needs a credit."
+    ],
+    [
+     "C",
+     "Google Maps",
+     0,
+     "Familiar, but needs a Google account, an API key and billing set up."
+    ]
+   ],
+   "A keeps the promise of no account and no key."
   ]
  ],
  "wrapup": {
   "summary": "A one-page browser tool that turns any real place into a Unity or Unreal heightmap.",
   "changing": "Adds index.html and a full README to this repository; nothing else exists yet.",
-  "blocking": "Your three picks: the data source, the tool's form and whether to add a satellite texture.",
+  "blocking": "Your four answers: the data source, the tool's form, whether to add a satellite texture, and the background map.",
   "next": "After you approve, the work is planned in a build plan.",
   "todo": [
    "Read the suggestion.",
