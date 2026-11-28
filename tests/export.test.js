@@ -1,0 +1,67 @@
+const { chromium } = require('playwright');
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+
+function blankPng() {
+  const chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]); const o = Buffer.alloc(4); o.writeUInt32BE(d.length); const c = Buffer.alloc(4); c.writeUInt32BE(zlib.crc32(b)); return Buffer.concat([o, b, c]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(1, 0); ihdr.writeUInt32BE(1, 4); ihdr[8] = 8; ihdr[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(Buffer.from([0, 200, 215, 200]))), chunk('IEND', Buffer.alloc(0))]);
+}
+
+(async () => {
+  const root = path.resolve(__dirname, '..');
+  const qa = path.join(root, 'docs/qa/heightmap-exporter');
+  fs.mkdirSync(qa, { recursive: true });
+  const browser = await chromium.launch();
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true })).newPage();
+  await page.route('**/tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: blankPng() }));
+  const files = {};
+  page.on('download', async (d) => { const p = await d.path(); files[d.suggestedFilename()] = fs.readFileSync(p); });
+  await page.goto('file://' + path.join(root, 'index.html'));
+
+  // set engine, then box, then size (the size change re-enables Export)
+  async function setup(engine, size, halfSideKm) {
+    await page.check(`input[value=${engine}]`);
+    await page.evaluate((km) => {
+      const lat = 35.3606, lng = 138.7274, d = km * 1000 / 111320, dl = d / Math.cos(lat * Math.PI / 180);
+      window.state.bounds = L.latLngBounds([lat - d, lng - dl], [lat + d, lng + dl]);
+    }, halfSideKm);
+    await page.selectOption('#size', String(size));
+  }
+  async function waitFiles(names, ms) {
+    const t = Date.now();
+    while (!names.every((n) => files[n])) { if (Date.now() - t > ms) throw new Error('timeout waiting for ' + names); await page.waitForTimeout(500); }
+  }
+
+  await setup('unity', 513, 5);
+  await page.click('#export');
+  assert(await page.locator('#export').isDisabled(), 'button disabled while running');
+  await waitFiles(['heightmap.raw', 'terrain-settings.txt', 'preview.png'], 120000);
+  assert.strictEqual(files['heightmap.raw'].length, 513 * 513 * 2);
+  const txt = files['terrain-settings.txt'].toString();
+  const hi = +/Highest point: ([\d.]+) m/.exec(txt)[1];
+  assert(Math.abs(hi - 3776) < 50, 'highest ' + hi);
+  fs.writeFileSync(path.join(qa, 'fuji-preview.png'), files['preview.png']);
+  await page.waitForFunction(() => !document.getElementById('export').disabled, null, { timeout: 30000 });
+  await page.screenshot({ path: path.join(qa, 'export-done.png') });
+  console.log('Fuji highest point:', hi, 'm; raw bytes', files['heightmap.raw'].length);
+
+  await setup('unreal', 1009, 5);
+  await page.click('#export');
+  await waitFiles(['heightmap.png'], 120000);
+  const p = files['heightmap.png'];
+  assert.deepStrictEqual([...p.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.strictEqual(p[24], 16); assert.strictEqual(p[25], 0);
+  assert.strictEqual(p.readUInt32BE(16), 1009);
+  console.log('Unreal png ok, 16-bit, 1009 wide');
+
+  await page.waitForFunction(() => !document.getElementById('export').disabled, null, { timeout: 60000 });
+  await setup('unreal', 8129, 100);
+  await page.click('#export');
+  await page.waitForFunction(() => /coarser data was used/.test(document.getElementById('status').textContent), null, { timeout: 30000 });
+  console.log('Warning shown:', await page.locator('#status').textContent());
+  await browser.close();
+  console.log('export.test.js: all passed');
+})().catch((e) => { console.error(e); process.exit(1); });
