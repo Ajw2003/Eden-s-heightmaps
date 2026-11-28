@@ -1,0 +1,14 @@
+command: sh -c node tests/map-page.test.js && node tests/heightmap.test.js && node tests/satellite.test.js
+exit code: 0
+--- stdout ---
+desktop: ratio 1.0009 | Box: 23.9 km × 23.9 km | Metres per pixel: 24 | sizes 505,1009,2017,4033,8129
+mobile: ratio 1.0003 | Box: 9.3 km × 9.3 km | Metres per pixel: 9 | sizes 505,1009,2017,4033,8129
+PASS
+heightmap.test.js: all passed
+ticked: satellite.jpg 513x513 bytes 47458 tile requests 16
+unticked: no satellite.jpg, no satellite section, no Esri requests
+failed tile: heightmap still saved; status: Done. Files downloaded. This size is finer than the ~30 m source data; extra detail is smoothed, not real. Satellite texture not saved. Satellite tile 13/7251/3233 failed: HTTP 404
+satellite.test.js: all passed
+
+--- stderr ---
+

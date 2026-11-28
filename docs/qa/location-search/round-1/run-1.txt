@@ -1,0 +1,11 @@
+command: node tests/search.test.js
+exit code: 0
+--- stdout ---
+1,7 ok
+2,3,4 ok
+5 ok
+6 ok
+PASS
+
+--- stderr ---
+

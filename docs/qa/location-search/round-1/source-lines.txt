@@ -1,0 +1,2 @@
+155:  var PHOTON_URL = 'https://photon.komoot.io/api/';
+198:    fetch(PHOTON_URL + '?q=' + encodeURIComponent(text) + '&limit=5', { signal: mine.signal })
