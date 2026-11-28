@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- house-rules make_page 2.95.0 -->
 <meta charset="utf-8">
-<meta name="house-rules-reviewed" content="7385a94285339b30616febbbdc9ec198b561ff0f0b92748e5c6a9c3bee7cf2b3;clean;1">
+<meta name="house-rules-reviewed" content="9d96e1337982a6824a2b89aaa66da85e1f09c6a012a0cd959c8eaabab157f7c8;clean;1">
 <meta name="house-rules-page" content="build-plan">
 <title>Build plan: location search</title><!-- also set this to PAGE.title: galleries read this tag, not the script -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -260,7 +260,7 @@ dialog.lightbox button{margin-top:10px}
     <h2 id="h-wrapup" tabindex="-1">Wrap-up</h2>
     <div class="wrapup" id="wrapup"></div>
     <div class="wu do"><span class="c" style="background:var(--you-soft);color:var(--you)"><svg class="ico"><use href="#i-hand"/></svg></span><div><h3>What you need to do</h3><div data-basic="checklist"><ol id="todo" data-basic="steps"><li><label><input type="checkbox"> Read the step.</label></li><li><label><input type="checkbox"> Tap <b>Copy my reply</b> and send it: "Build plan approved: location search", or say what to change.</label></li></ol></div></div></div>
-    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>index.html, README.md (issue #7)</h3><details><summary>Show</summary><p data-basic="done-when">Done when: node tests/search.test.js passes with stubbed Photon replies (this sandbox cannot reach Photon): Snowdon shows five results and choosing one moves the map there; 35.36, 138.73 moves the map with no request; an error shows "Search unavailable". The four earlier test files (export, heightmap, map-page, satellite) still pass. A result with an extent fits the map to it; one without centres at zoom 12. Typing 2 characters sends no request. Out-of-range numbers such as 95, 200 are searched as text, not used as coordinates. On error the map and the drawn box stay unchanged.</p></details></div></div></div>
+    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>index.html, README.md (issue #7)</h3><details><summary>Show</summary><p data-basic="done-when">Done when: node tests/search.test.js passes. Photon replies are stubbed, because this sandbox cannot reach Photon. Typing Snowdon shows five results, and choosing one moves the map there. Typing 35.36, 138.73 moves the map with no request. A stubbed error shows "Search unavailable". The four earlier test files (export, heightmap, map-page, satellite) still pass. A result with an extent fits the map to it; one without centres at zoom 12. Typing 2 characters sends no request. Out-of-range numbers such as 95, 200 are searched as text, not used as coordinates. On error the map and the drawn box stay unchanged.</p></details></div></div></div>
     <div class="reply">
       <pre id="out" aria-live="polite"></pre>
       <p class="status" id="miss"></p>
@@ -328,7 +328,7 @@ const PAGE = {
       "index.html, README.md (issue #7)",
       "Search input, results list, coordinate parsing, error line; the README \"Find your place\" step now mentions the search box.",
       null,
-      "Done when: node tests/search.test.js passes with stubbed Photon replies (this sandbox cannot reach Photon): Snowdon shows five results and choosing one moves the map there; 35.36, 138.73 moves the map with no request; an error shows \"Search unavailable\". The four earlier test files (export, heightmap, map-page, satellite) still pass. A result with an extent fits the map to it; one without centres at zoom 12. Typing 2 characters sends no request. Out-of-range numbers such as 95, 200 are searched as text, not used as coordinates. On error the map and the drawn box stay unchanged.",
+      "Done when: node tests/search.test.js passes. Photon replies are stubbed, because this sandbox cannot reach Photon. Typing Snowdon shows five results, and choosing one moves the map there. Typing 35.36, 138.73 moves the map with no request. A stubbed error shows \"Search unavailable\". The four earlier test files (export, heightmap, map-page, satellite) still pass. A result with an extent fits the map to it; one without centres at zoom 12. Typing 2 characters sends no request. Out-of-range numbers such as 95, 200 are searched as text, not used as coordinates. On error the map and the drawn box stay unchanged.",
       null,
       null
     ],

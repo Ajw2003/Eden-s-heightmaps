@@ -46,7 +46,7 @@
    "index.html, README.md (issue #7)",
    "Search input, results list, coordinate parsing, error line; the README \"Find your place\" step now mentions the search box.",
    null,
-   "Done when: node tests/search.test.js passes with stubbed Photon replies (this sandbox cannot reach Photon): Snowdon shows five results and choosing one moves the map there; 35.36, 138.73 moves the map with no request; an error shows \"Search unavailable\". The four earlier test files (export, heightmap, map-page, satellite) still pass. A result with an extent fits the map to it; one without centres at zoom 12. Typing 2 characters sends no request. Out-of-range numbers such as 95, 200 are searched as text, not used as coordinates. On error the map and the drawn box stay unchanged.",
+   "Done when: node tests/search.test.js passes. Photon replies are stubbed, because this sandbox cannot reach Photon. Typing Snowdon shows five results, and choosing one moves the map there. Typing 35.36, 138.73 moves the map with no request. A stubbed error shows \"Search unavailable\". The four earlier test files (export, heightmap, map-page, satellite) still pass. A result with an extent fits the map to it; one without centres at zoom 12. Typing 2 characters sends no request. Out-of-range numbers such as 95, 200 are searched as text, not used as coordinates. On error the map and the drawn box stay unchanged.",
    null,
    null
   ],
