@@ -10,3 +10,4 @@
 - Opened issue #1 (Heightmap exporter) with four sub-issues: #2 (Map page), #3 (Height export), #4 (Satellite texture), #5 (Import guide and end-to-end check).
 - Wrote the system doc `docs/4-systems/heightmap-exporter.md` and the build plan page `docs/plans/heightmap-exporter-build.html`, with 7 reviewer fixes applied.
 - Waiting on aj: "Build plan approved: heightmap exporter".
+- Step 1 built and merged: `index.html` map page with a square box and the engine size picker (issue #2). `node tests/map-page.test.js` printed PASS.
