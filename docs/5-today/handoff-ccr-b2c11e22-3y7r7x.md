@@ -4,13 +4,13 @@
 A browser tool that turns a box drawn on a world map into a 16-bit heightmap that Unity or Unreal imports directly, with a settings note giving the real-world scale.
 
 ## Where it stands
-Proposal only. `docs/plans/heightmap-exporter.html` asks four questions: elevation data source, tool form, satellite texture, background map. No code exists.
+Design approved (1A 2A 3B 4A). Build plan written: `docs/plans/heightmap-exporter-build.html`. System doc: `docs/4-systems/heightmap-exporter.md`. No code yet.
 
 ## The next step
-aj answers the four questions with an approval line such as "Design approved: heightmap exporter 1A 2A 3A 4A". Then write a build plan and open issues.
+aj sends "Build plan approved: heightmap exporter", then build issue #2 (Map page) first.
 
 ## What is unverified
-Unity and Unreal size lists, the Unreal Z-scale formula, the Unity flip direction, data coverage figures and imagery licence terms come from memory, not a test. The AWS Terrain Tiles endpoint was checked live: it answers and sends an open CORS header.
+The Unreal Z-scale formula, the Unity flip direction and the imagery licence terms come from memory. This sandbox cannot reach OpenStreetMap, Esri or unpkg; only the AWS elevation tiles are reachable, so map and satellite tests use local test tiles.
 
 ## The issue numbers
-None yet; issues are opened after approval.
+#1 parent; #2, #3, #4, #5 steps.

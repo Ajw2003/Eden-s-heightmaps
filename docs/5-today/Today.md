@@ -6,3 +6,7 @@
 - Applied 13 reviewer findings to the proposal (Unreal scale numbers, data coverage, credits, square box, background-map question).
 - Added `docs/page-style.json` set to the default page style.
 - Waiting on aj: answers to the four questions on the proposal page.
+- aj approved the design: "Design approved: heightmap exporter 1A 2A 3B 4A". Logged in `docs/6-decisions/Decisions.md`.
+- Opened issue #1 (Heightmap exporter) with four sub-issues: #2 (Map page), #3 (Height export), #4 (Satellite texture), #5 (Import guide and end-to-end check).
+- Wrote the system doc `docs/4-systems/heightmap-exporter.md` and the build plan page `docs/plans/heightmap-exporter-build.html`, with 7 reviewer fixes applied.
+- Waiting on aj: "Build plan approved: heightmap exporter".

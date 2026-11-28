@@ -1,10 +1,10 @@
 {
- "title": "<replace: build plan title>",
+ "title": "Build plan: heightmap exporter",
  "eyebrow": "Build plan · nothing built yet",
  "pageType": "build-plan",
- "approval": "Build plan approved: <feature>",
+ "approval": "Build plan approved: heightmap exporter",
  "short": {
-  "lead": "<replace: one sentence: what gets built, in how many steps>",
+  "lead": "The heightmap exporter gets built in four steps, each a GitHub issue, starting with the map page and ending with a live test export.",
   "hint": "Tap a step to see it.",
   "key": [
    [
@@ -20,22 +20,38 @@
    [
     "list",
     "Step 1",
-    "<replace: first step>",
+    "Map page",
     "",
-    "<replace: what it builds>",
+    "index.html with the OpenStreetMap map, a square box you drag, and the Unity or Unreal size picker.",
     "Nothing from you.",
     {
-     "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect width=%22320%22 height=%22180%22 fill=%22%23e3eafc%22/%3E%3C/svg%3E",
-     "alt": "<replace: what the picture shows>",
-     "caption": "<replace: what the picture shows>"
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Cg%20fill%3D%22%23fff%22%20stroke%3D%22%2399a%22%3E%3Crect%20x%3D%2210%22%20y%3D%2220%22%20width%3D%22135%22%20height%3D%2250%22%20rx%3D%226%22/%3E%3Crect%20x%3D%22175%22%20y%3D%2220%22%20width%3D%22135%22%20height%3D%2250%22%20rx%3D%226%22/%3E%3Crect%20x%3D%2210%22%20y%3D%22110%22%20width%3D%22135%22%20height%3D%2250%22%20rx%3D%226%22/%3E%3Crect%20x%3D%22175%22%20y%3D%22110%22%20width%3D%22135%22%20height%3D%2250%22%20rx%3D%226%22/%3E%3C/g%3E%0A%3Cg%20stroke%3D%22%23334%22%20stroke-width%3D%222%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M78%2072v34M145%2045h26M243%2072v34M145%20135h26%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23223%22%20font-weight%3D%22bold%22%3E%3Ctext%20x%3D%2220%22%20y%3D%2240%22%3E1.%20Map%20page%3C/text%3E%3Ctext%20x%3D%22185%22%20y%3D%2240%22%3E2.%20Height%20export%3C/text%3E%3Ctext%20x%3D%2220%22%20y%3D%22130%22%3E3.%20Satellite%20texture%3C/text%3E%3Ctext%20x%3D%22185%22%20y%3D%22130%22%3E4.%20Guide%20%2B%20full%20check%3C/text%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23556%22%3E%3Ctext%20x%3D%2220%22%20y%3D%2258%22%3Ebox%2C%20engine%2C%20size%3C/text%3E%3Ctext%20x%3D%22185%22%20y%3D%2258%22%3E16-bit%20file%20%2B%20settings%3C/text%3E%3Ctext%20x%3D%2220%22%20y%3D%22148%22%3Eprototype%20only%3C/text%3E%3Ctext%20x%3D%22185%22%20y%3D%22148%22%3EREADME%2C%20live%20export%3C/text%3E%3C/g%3E%3C/svg%3E",
+     "alt": "Four boxes in order: map page, height export, satellite texture, guide and full check",
+     "caption": "Each step builds on the one before; step 4 checks everything."
     }
    ],
    [
     "hammer",
     "Step 2",
-    "<replace: second step>",
+    "Height export",
     "",
-    "<replace: what it builds>",
+    "Fetches the free elevation tiles and writes the 16-bit heightmap, the settings note and the preview.",
+    "Nothing from you."
+   ],
+   [
+    "image",
+    "Step 3",
+    "Satellite texture",
+    "",
+    "A tick box that also saves satellite.jpg, labelled prototype-only.",
+    "Nothing from you."
+   ],
+   [
+    "book",
+    "Step 4",
+    "Guide and full check",
+    "",
+    "README import steps for both engines, plus a live export of Mount Fuji.",
     "Nothing from you."
    ],
    [
@@ -50,37 +66,55 @@
  },
  "changes": [
   [
-   "chg",
-   "<replace: what step 1 touches>",
-   "<replace: one line>",
+   "new",
+   "index.html, vendor/leaflet/ (issue #2)",
+   "The map page, opening straight from disk.",
    null,
-   "Done when: <replace: what you can see working>",
+   "Done when: a scripted browser draws a box that stays square when dragged, switches engine, and the size list and kilometre readout change; screenshots saved.",
+   null,
+   null
+  ],
+  [
+   "new",
+   "heightmap.js (issue #3)",
+   "Tile fetch, decode, stitch, resample, RAW and 16-bit PNG writers, settings note.",
+   null,
+   "Done when: a Node self-check passes for decode, resample and both file writers (the PNG is read back), and the highest point in a Mount Fuji export's terrain-settings.txt is within 50 m of 3,776 m. The check also confirms the page warns when the size is finer than the data, and refuses an export over the tile limit.",
+   null,
+   null
+  ],
+  [
+   "new",
+   "Satellite option (issue #4)",
+   "Esri World Imagery cropped to the box.",
+   null,
+   "Done when: with test tiles, ticking the box gives satellite.jpg at the chosen size and unticking gives none; the page and terrain-settings.txt both carry the prototype-only warning.",
    null,
    null
   ],
   [
    "chg",
-   "<replace: what step 2 touches>",
-   "<replace: one line>",
+   "README.md (issue #5)",
+   "Numbered import steps for Unity and Unreal, with screenshots of the exporter page; aj checks the engine steps at QA.",
    null,
-   "Done when: <replace: what you can see working>",
+   "Done when: the page screenshots match the README, and a live export downloads every file and each one reads back correctly. The Unity and Unreal import steps stay marked unverified until aj imports a file.",
    null,
    null
   ],
   [
    "chg",
    "Acceptance tests",
-   "<replace: one test per design item, run before QA>",
+   "One test per approved design item, run before QA.",
    null,
-   "<replace: for each design item, what is run and what must be seen>",
+   "1A: Fuji peak height from AWS tiles. 2A: the page, opened from disk, exports both a Unity .raw and an Unreal 16-bit .png. 3B: satellite.jpg appears with the prototype warning. 4A: OpenStreetMap tiles and credit line on the map.",
    null,
    null
   ]
  ],
  "wrapup": {
-  "summary": "<replace: what this plan builds>",
-  "changing": "<replace: what changes, named>",
-  "blocking": "<replace: what waits on aj, named>",
+  "summary": "Four steps that build the browser heightmap exporter you approved.",
+  "changing": "Adds index.html, heightmap.js, vendor/leaflet/ and the README guide.",
+  "blocking": "Your approval of this plan. Unity and Unreal imports wait for you at QA, because there is no engine here.",
   "next": "After you approve, I build step 1.",
   "todo": [
    "Read the steps in order.",
