@@ -22,7 +22,7 @@ There is nothing to install. The tool works from your disk without a server. It 
 
 ## Export a place
 
-1. Find your place by zooming and dragging the map, using the plus and minus buttons or your mouse wheel.
+1. Find your place. Type a place name or coordinates (like `35.36, 138.73`) in the search box at the top of the map, or zoom and drag the map, using the plus and minus buttons or your mouse wheel.
 
    ![The tool before drawing](docs/images/1-before-drawing.png)
 
@@ -69,6 +69,7 @@ The screenshots show a plain map background because the sandbox that captured th
 - Elevation data: Terrain Tiles on AWS (Mapzen/Tilezen), including SRTM (NASA), GMTED2010 and 3DEP (USGS), ETOPO1 (NOAA), EU-DEM (Copernicus) and others. Full list: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 - The street map is © OpenStreetMap contributors (https://www.openstreetmap.org/copyright).
 - The satellite photo comes from Esri. It is for prototyping only: Esri imagery may not ship in a game you sell. Its credit is "Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community".
+- Place search: Photon by Komoot, using OpenStreetMap data.
 - The map display uses Leaflet, under the BSD-2 licence. The licence text is in `vendor/leaflet/LICENSE`.
 
 ## Limits
