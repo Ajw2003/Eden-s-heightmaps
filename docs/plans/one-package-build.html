@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- house-rules make_page 2.95.0 -->
 <meta charset="utf-8">
+<meta name="house-rules-reviewed" content="ebfaa281a843ea8ce54a214cc39e82fd58489f8b0d16e54a4930abfdcea15fc3;clean;1">
 <meta name="house-rules-page" content="build-plan">
 <title>Build plan: one-package export</title><!-- also set this to PAGE.title: galleries read this tag, not the script -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -238,7 +239,7 @@ dialog.lightbox button{margin-top:10px}
   <section class="panel" data-part="short" aria-labelledby="h-short">
     <h2 id="h-short" tabindex="-1">In short</h2>
     <div class="card">
-      <p class="lead" id="lead" data-basic="summary">The one-package export is built in six steps, each a GitHub issue, from sharper heights to a live acceptance run.</p>
+      <p class="lead" id="lead" data-basic="summary">The one-package export is built in six steps, each a GitHub issue, from sharper heights to a live acceptance run. Step 1 starts by checking that the OpenStreetMap data server works from a web page.</p>
       <div class="key" id="key"></div>
       <div class="glance" id="glance" role="group" aria-label="Tap an item for detail."></div>
       <p class="muted" style="font-size:.85rem" id="hint"></p>
@@ -259,7 +260,7 @@ dialog.lightbox button{margin-top:10px}
     <h2 id="h-wrapup" tabindex="-1">Wrap-up</h2>
     <div class="wrapup" id="wrapup"></div>
     <div class="wu do"><span class="c" style="background:var(--you-soft);color:var(--you)"><svg class="ico"><use href="#i-hand"/></svg></span><div><h3>What you need to do</h3><div data-basic="checklist"><ol id="todo" data-basic="steps"><li><label><input type="checkbox"> Read the steps in order.</label></li><li><label><input type="checkbox"> Tap <b>Copy my reply</b> and send it: "Build plan approved: one package", or say what to change.</label></li></ol></div></div></div>
-    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>heightmap.js, vendor/geotiff/ (#9)</h3><p data-basic="done-when">Done when: a full-size Lake Louise hillshade shows no 1 m stair maze next to today's; a lidar-covered export says "1 m lidar" in terrain-settings.txt; earlier tests pass.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>heightmap.js (#10)</h3><p data-basic="done-when">Done when: a test unzips the download and finds every expected file; a forced source failure still gives a zip with FAILED.txt naming it.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>heightmap.js (#11)</h3><p data-basic="done-when">Done when: Lake Louise colour.jpg has no visible clouds and lines up with the lake; export time for a 10 km box is measured and written down.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>heightmap.js, index.html (#12)</h3><p data-basic="done-when">Done when: a Netherlands box shows one toggle and gives a sharper colour.jpg with it on; open sea shows none; Switzerland shows disabled with its reason.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>heightmap.js (#13)</h3><p data-basic="done-when">Done when: Lake Louise water.png matches the lake in colour.jpg; a test confirms every pixel is in exactly one land mask; roads.png shows the lakeside road.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>README.md, docs/images/ (#14)</h3><p data-basic="done-when">Done when: README steps match fresh screenshots; engine steps stay marked unverified until you import a zip.</p></div></div></div>
+    <div class="wrapup" id="facts"><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>heightmap.js, vendor/geotiff/ (#9)</h3><p data-basic="done-when">Done when: an Overpass query sent from the page returns data, before any other work. A full-size Lake Louise hillshade shows no 1 m stair maze next to today's. A lidar-covered export says "1 m lidar" in terrain-settings.txt. Earlier tests pass.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>heightmap.js (#10)</h3><p data-basic="done-when">Done when: a test unzips the download and finds every expected file. CREDITS.txt names each source used. A forced source failure still gives a zip with FAILED.txt naming it. A box over 8192 pixels is capped, and the page shows an estimated size before starting.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>heightmap.js (#11)</h3><p data-basic="done-when">Done when: Lake Louise colour.jpg has no visible clouds. Its lake shore is within 2 pixels of the shore in the heightmap hillshade. Export time for a 10 km box is measured and written down.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>heightmap.js, index.html (#12)</h3><p data-basic="done-when">Done when: a Netherlands box shows one toggle, switched on, and gives a sharper colour.jpg. With it off, colour.jpg is Sentinel-2. Open sea shows no toggle. Switzerland shows disabled with its reason.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>heightmap.js (#13)</h3><p data-basic="done-when">Done when: Lake Louise water.png matches the lake in colour.jpg; a test confirms every pixel is in exactly one land mask; roads.png shows the lakeside road.</p></div></div><div class="wu"><span class="c" style="background:var(--accent-soft);color:var(--accent)"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>README.md, docs/images/ (#14)</h3><p data-basic="done-when">Done when: README steps match fresh screenshots; engine steps stay marked unverified until you import a zip.</p></div></div></div>
     <div class="reply">
       <pre id="out" aria-live="polite"></pre>
       <p class="status" id="miss"></p>
@@ -285,7 +286,7 @@ const PAGE = {
   "pageType": "build-plan",
   "approval": "Build plan approved: one package",
   "short": {
-    "lead": "The one-package export is built in six steps, each a GitHub issue, from sharper heights to a live acceptance run.",
+    "lead": "The one-package export is built in six steps, each a GitHub issue, from sharper heights to a live acceptance run. Step 1 starts by checking that the OpenStreetMap data server works from a web page.",
     "hint": "Tap a step to see it.",
     "key": [
       [
@@ -303,7 +304,7 @@ const PAGE = {
         "Step 1",
         "Sharper heights (#9)",
         "",
-        "Canada lidar and MRDEM; matched tiles with smooth curves elsewhere; full-size preview.",
+        "Overpass check first; Canada lidar and MRDEM; matched tiles with smooth curves elsewhere; preview at full size up to 4096 pixels (decision K3 in the exporter ledger).",
         "Nothing from you.",
         {
           "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Cg%20fill%3D%22%23fff%22%20stroke%3D%22%2399a%22%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%22140%22%20height%3D%2236%22%20rx%3D%225%22/%3E%3Crect%20x%3D%22170%22%20y%3D%2212%22%20width%3D%22140%22%20height%3D%2236%22%20rx%3D%225%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2278%22%20width%3D%22140%22%20height%3D%2236%22%20rx%3D%225%22/%3E%3Crect%20x%3D%22170%22%20y%3D%2278%22%20width%3D%22140%22%20height%3D%2236%22%20rx%3D%225%22/%3E%3Crect%20x%3D%2210%22%20y%3D%22144%22%20width%3D%22140%22%20height%3D%2236%22%20rx%3D%225%22/%3E%3Crect%20x%3D%22170%22%20y%3D%22144%22%20width%3D%22140%22%20height%3D%2236%22%20rx%3D%225%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23223%22%20font-weight%3D%22bold%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2234%22%3E1.%20Sharper%20heights%20%239%3C/text%3E%3Ctext%20x%3D%22178%22%20y%3D%2234%22%3E2.%20Zip%20%2B%20credits%20%2310%3C/text%3E%3Ctext%20x%3D%2218%22%20y%3D%22100%22%3E3.%20Sentinel-2%20colour%20%2311%3C/text%3E%3Ctext%20x%3D%22178%22%20y%3D%22100%22%3E4.%20Country%20photos%20%2312%3C/text%3E%3Ctext%20x%3D%2218%22%20y%3D%22166%22%3E5.%20OSM%20masks%20%2313%3C/text%3E%3Ctext%20x%3D%22178%22%20y%3D%22166%22%3E6.%20Guide%20%2B%20check%20%2314%3C/text%3E%3C/g%3E%0A%3Cg%20stroke%3D%22%23334%22%20stroke-width%3D%222%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M150%2030h18M240%2048v28M168%2096h-16M150%2096h18M240%20114v28M80%20114v28M150%20162h18%22/%3E%3C/g%3E%3C/svg%3E",
@@ -367,7 +368,7 @@ const PAGE = {
       "heightmap.js, vendor/geotiff/ (#9)",
       "Height sources and bicubic resampling.",
       null,
-      "Done when: a full-size Lake Louise hillshade shows no 1 m stair maze next to today's; a lidar-covered export says \"1 m lidar\" in terrain-settings.txt; earlier tests pass.",
+      "Done when: an Overpass query sent from the page returns data, before any other work. A full-size Lake Louise hillshade shows no 1 m stair maze next to today's. A lidar-covered export says \"1 m lidar\" in terrain-settings.txt. Earlier tests pass.",
       null,
       null
     ],
@@ -376,7 +377,7 @@ const PAGE = {
       "heightmap.js (#10)",
       "Zip writer, CREDITS.txt, FAILED.txt.",
       null,
-      "Done when: a test unzips the download and finds every expected file; a forced source failure still gives a zip with FAILED.txt naming it.",
+      "Done when: a test unzips the download and finds every expected file. CREDITS.txt names each source used. A forced source failure still gives a zip with FAILED.txt naming it. A box over 8192 pixels is capped, and the page shows an estimated size before starting.",
       null,
       null
     ],
@@ -385,7 +386,7 @@ const PAGE = {
       "heightmap.js (#11)",
       "Sentinel-2 search, cloud mask and median.",
       null,
-      "Done when: Lake Louise colour.jpg has no visible clouds and lines up with the lake; export time for a 10 km box is measured and written down.",
+      "Done when: Lake Louise colour.jpg has no visible clouds. Its lake shore is within 2 pixels of the shore in the heightmap hillshade. Export time for a 10 km box is measured and written down.",
       null,
       null
     ],
@@ -394,7 +395,7 @@ const PAGE = {
       "heightmap.js, index.html (#12)",
       "Country table and toggles.",
       null,
-      "Done when: a Netherlands box shows one toggle and gives a sharper colour.jpg with it on; open sea shows none; Switzerland shows disabled with its reason.",
+      "Done when: a Netherlands box shows one toggle, switched on, and gives a sharper colour.jpg. With it off, colour.jpg is Sentinel-2. Open sea shows no toggle. Switzerland shows disabled with its reason.",
       null,
       null
     ],
@@ -421,7 +422,7 @@ const PAGE = {
       "Acceptance tests",
       "One test per approved design item, run before QA.",
       null,
-      "1A: colour.jpg built from Sentinel-2 scenes dated within 12 months, no visible cloud. 2A: toggles appear only for countries the box touches, on by default. 3A: six masks plus road and river lines in the zip. 4A: a failed source leaves a zip with FAILED.txt.",
+      "1A: colour.jpg built from Sentinel-2 scenes dated within 12 months, no visible cloud. 2A: toggles appear only for countries the box touches, on by default. 3A: six masks plus road and river lines in the zip. 4A: a failed source leaves a zip with FAILED.txt. 5: with the Esri box ticked, the zip holds no Esri file and satellite.jpg downloads separately with its warning. 6: a Canadian box with no lidar says \"MRDEM 30 m\" in terrain-settings.txt.",
       null,
       null
     ]

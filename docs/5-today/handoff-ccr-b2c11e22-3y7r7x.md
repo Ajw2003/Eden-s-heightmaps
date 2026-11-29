@@ -7,7 +7,7 @@ A browser tool that turns a box drawn on a world map into a 16-bit heightmap tha
 Both features are in QA. The heightmap exporter waits on aj's Unity or Unreal import test: `docs/plans/qa.html`. Location search waits on aj's real-search test on the live site: `docs/plans/location-search-qa.html`. All 6 test files pass. The Pages build for commit 2749584 succeeded.
 
 ## The next step
-Open pick: aj answers `docs/plans/one-package.html` (replaces shippable-texture.html; heights use sharper-heights option A).
+One package: design approved; aj approves the build plan `docs/plans/one-package-build.html`, then build #9 first.
 
 aj reports on either QA page. On a pass, open a pull request into main that says "Refs #1" and "Refs #6". Pushing to this branch redeploys the live site in about a minute.
 
