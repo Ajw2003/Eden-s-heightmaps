@@ -20,6 +20,14 @@ const H = require('../heightmap.js');
   }
   assert(out[0] < out[size * size - 1], 'row 0 is north (smaller y)');
 
+  // UTM zone 11N, lat 51.4166 lon -116.2177. Independent reference (Snyder's classical series in Python, not Krueger): E 554400.265, N 5696444.360
+  const utmF = H.UTM.forward(-116.2177, 51.4166, 11, false);
+  assert(Math.abs(utmF.x - 554400.265) < 0.05 && Math.abs(utmF.y - 5696444.360) < 0.05, 'UTM forward ' + utmF.x + ',' + utmF.y);
+  [[-116.2177, 51.4166, 11, false], [151.2, -33.9, 56, true], [-117.1, 0.5, 11, false]].forEach(([lo, la, z, s]) => {
+    const p = H.UTM.forward(lo, la, z, s), q = H.UTM.inverse(p.x, p.y, z, s), p2 = H.UTM.forward(q.lon, q.lat, z, s);
+    assert(Math.hypot(p.x - p2.x, p.y - p2.y) < 0.01 && Math.abs(q.lon - lo) < 1e-7 && Math.abs(q.lat - la) < 1e-7, 'UTM round trip ' + lo + ',' + la);
+  });
+  assert.deepStrictEqual(H.UTM.zoneOfEpsg(32611), { zone: 11, south: false }); assert.deepStrictEqual(H.UTM.zoneOfEpsg(32756), { zone: 56, south: true });
   // LCC EPSG:3979 forward check and round trip
   const f = H.LCC.forward(-116.2177, 51.4166);
   assert(Math.abs(f.x + 1436281) < 1 && Math.abs(f.y - 509413) < 1, 'LCC forward ' + f.x + ',' + f.y);

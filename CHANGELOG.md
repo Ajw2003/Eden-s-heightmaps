@@ -1,3 +1,4 @@
+- 2026-11-29 #11: cloud-free Sentinel-2 colour.jpg in the zip (up to 8 scenes over 12 months, SCL cloud mask, per-pixel median, UTM projection); credit line added.
 - 2026-11-29 #10: one zip per export (`makeZip`, stored) with `CREDITS.txt` and, only on failure, `FAILED.txt`; size estimate in the status line; satellite.jpg stays separate.
 
 - 2026-11-29 #9: heights built. `heightmap.js` tries HRDEM 1 m, 2 m, then MRDEM-30 (COG range reads via `vendor/geotiff/`, tile index `data/canelevation-index.json`, needs http, skipped on file://), then Terrarium at about 30 m per pixel (not below 22 m) with bicubic resampling; preview.png up to 4096 px; `terrain-settings.txt` has a Height source line.

@@ -5,7 +5,10 @@
   var SATELLITE_MAX_ZOOM = 18, SATELLITE_MAX_SIZE = 4096;
   var PROTOTYPE_NOTE = 'Prototyping only: Esri imagery may not ship in a game you sell.';
   var SATELLITE_CREDIT = 'Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
-  var COLOUR_MAX = 8192;      // colour image side cap (colour itself arrives in #11)
+  var COLOUR_MAX = 8192;      // colour image side cap
+  var STAC_URL = 'https://earth-search.aws.element84.com/v1/search';
+  var S2_MAX_SCENES = 8, S2_MONTHS = 12;
+  var SCL_MASK = [0, 1, 3, 8, 9, 10]; // nodata, saturated, cloud shadow, cloud medium, cloud high, cirrus (snow 11 stays)
   var NRCAN_ZIP_CREDIT = 'Contains information licensed under the Open Government Licence \u2013 Canada (NRCan CanElevation)';
   var MAX_ZOOM = 15;          // finest zoom the data has
   var MAX_TILES = 256;        // most tiles one export may fetch
@@ -103,6 +106,34 @@
         var rho = Math.sqrt(x * x + (rho0 - y) * (rho0 - y)), tt = Math.pow(rho / (a * F), 1 / n), p = Math.PI / 2 - 2 * Math.atan(tt);
         for (var i = 0; i < 8; i++) p = Math.PI / 2 - 2 * Math.atan(tt * Math.pow((1 - e * Math.sin(p)) / (1 + e * Math.sin(p)), e / 2));
         return { lon: (Math.atan2(x, rho0 - y) / n + lon0) / D, lat: p / D };
+      }
+    };
+  })();
+
+  // WGS84 UTM (Krueger series, 4th order). zone 1..60; south = southern hemisphere.
+  var UTM = (function () {
+    var a = 6378137, f = 1 / 298.257223563, n = f / (2 - f), D = Math.PI / 180, k0 = 0.9996, n2 = n * n, n3 = n2 * n, n4 = n3 * n;
+    var A = a / (1 + n) * (1 + n2 / 4 + n4 / 64);
+    var al = [n / 2 - 2 * n2 / 3 + 5 * n3 / 16 + 41 * n4 / 180, 13 * n2 / 48 - 3 * n3 / 5 + 557 * n4 / 1440, 61 * n3 / 240 - 103 * n4 / 140, 49561 * n4 / 161280];
+    var be = [n / 2 - 2 * n2 / 3 + 37 * n3 / 96 - n4 / 360, n2 / 48 + n3 / 15 - 437 * n4 / 1440, 17 * n3 / 480 - 37 * n4 / 840, 4397 * n4 / 161280];
+    var de = [2 * n - 2 * n2 / 3 - 2 * n3 + 116 * n4 / 45, 7 * n2 / 3 - 8 * n3 / 5 - 227 * n4 / 45, 56 * n3 / 15 - 136 * n4 / 35, 4279 * n4 / 630];
+    var q = 2 * Math.sqrt(n) / (1 + n);
+    function l0(zone) { return (zone * 6 - 183) * D; }
+    return {
+      zoneOfEpsg: function (epsg) { return { zone: epsg % 100, south: Math.floor(epsg / 100) === 327 }; },
+      forward: function (lon, lat, zone, south) {
+        var p = lat * D, dl = lon * D - l0(zone), sp = Math.sin(p);
+        var t = Math.sinh(Math.atanh(sp) - q * Math.atanh(q * sp));
+        var xi0 = Math.atan2(t, Math.cos(dl)), eta0 = Math.atanh(Math.sin(dl) / Math.sqrt(1 + t * t)), xi = xi0, eta = eta0;
+        for (var j = 1; j <= 4; j++) { xi += al[j - 1] * Math.sin(2 * j * xi0) * Math.cosh(2 * j * eta0); eta += al[j - 1] * Math.cos(2 * j * xi0) * Math.sinh(2 * j * eta0); }
+        return { x: 500000 + k0 * A * eta, y: (south ? 10000000 : 0) + k0 * A * xi };
+      },
+      inverse: function (x, y, zone, south) {
+        var xi = (y - (south ? 10000000 : 0)) / (k0 * A), eta = (x - 500000) / (k0 * A), xi0 = xi, eta0 = eta;
+        for (var j = 1; j <= 4; j++) { xi0 -= be[j - 1] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta); eta0 -= be[j - 1] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta); }
+        var chi = Math.asin(Math.sin(xi0) / Math.cosh(eta0)), p = chi;
+        for (j = 1; j <= 4; j++) p += de[j - 1] * Math.sin(2 * j * chi);
+        return { lon: (l0(zone) + Math.atan2(Math.sinh(eta0), Math.cos(xi0))) / D, lat: p / D };
       }
     };
   })();
@@ -318,6 +349,98 @@
     return gx < 0 || gy < 0 || gx > s.w - 1 || gy > s.h - 1 ? NaN : bicubic(s.grid, s.w, s.h, gx, gy);
   }
 
+  // Read a window of every band covering ext (UTM metres) from the COG overview closest to but not coarser than mpp.
+  async function readWin(url, mpp, ext) {
+    var tiff = await GeoTIFF.fromUrl(url), first = await tiff.getImage(0), n = await tiff.getImageCount();
+    var o = first.getOrigin(), res = first.getResolution(), best = first, f = 1;
+    for (var i = 1; i < n; i++) {
+      var img = await tiff.getImage(i), r = Math.abs(res[0]) * first.getWidth() / img.getWidth();
+      if (r <= mpp && r > Math.abs(res[0]) * f) { best = img; f = r / Math.abs(res[0]); }
+    }
+    var rx = res[0] * f, ry = res[1] * f, W = best.getWidth(), H = best.getHeight();
+    var x0 = Math.max(0, Math.floor((ext.minX - o[0]) / rx) - 3), x1 = Math.min(W, Math.ceil((ext.maxX - o[0]) / rx) + 3);
+    var ya = (ext.maxY - o[1]) / ry, yb = (ext.minY - o[1]) / ry;
+    var y0 = Math.max(0, Math.floor(Math.min(ya, yb)) - 3), y1 = Math.min(H, Math.ceil(Math.max(ya, yb)) + 3);
+    if (x1 <= x0 || y1 <= y0) return null;
+    var bands = await best.readRasters({ window: [x0, y0, x1, y1] });
+    return { bands: bands, w: x1 - x0, h: y1 - y0, x0: x0, y0: y0, ox: o[0], oy: o[1], rx: rx, ry: ry };
+  }
+
+  // Cloud-free colour: per-pixel median of unmasked Sentinel-2 samples over the last S2_MONTHS. Same Mercator-even grid as the heightmap.
+  async function colourJpeg(b, out, ctx, warnings, onProgress) {
+    var t0 = Date.now(), end = new Date(), start = new Date(end);
+    start.setMonth(start.getMonth() - S2_MONTHS);
+    var resp = await fetch(STAC_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      collections: ['sentinel-2-l2a'], bbox: [b.west, b.south, b.east, b.north], datetime: start.toISOString() + '/' + end.toISOString(),
+      limit: S2_MAX_SCENES, sortby: [{ field: 'properties.eo:cloud_cover', direction: 'asc' }] }) });
+    if (!resp.ok) throw new Error('scene search failed: HTTP ' + resp.status);
+    var scenes = ((await resp.json()).features || []).filter(function (f) { return f.assets && f.assets.visual && f.assets.scl && f.properties['proj:epsg']; }).slice(0, S2_MAX_SCENES);
+    if (!scenes.length) throw new Error('no Sentinel-2 scenes found for this area in the last ' + S2_MONTHS + ' months');
+    var N = scenes.length, mpp = sideMetres(b) / (out - 1), nw = lngLatToPixel(b.west, b.north, 0), se = lngLatToPixel(b.east, b.south, 0);
+    var rows = out > 4096 ? 1024 : out, cv = new OffscreenCanvas(out, out), cctx = cv.getContext('2d'), empty = 0, usedScene = [];
+    for (var r0 = 0; r0 < out; r0 += rows) {
+      var R = Math.min(rows, out - r0), P = R * out;
+      var vals = new Uint8Array(N * P * 3), cnt = new Uint8Array(P), fb = new Uint8Array(P * 3);
+      // lon/lat of every pixel in the strip (Mercator-even rows, as sampleGrid)
+      var lons = new Float64Array(out), lats = new Float64Array(R);
+      for (var c = 0; c < out; c++) lons[c] = (nw.x + (se.x - nw.x) * c / (out - 1)) / 256 * 360 - 180;
+      for (var r = 0; r < R; r++) lats[r] = Math.atan(Math.sinh(Math.PI * (1 - 2 * (nw.y + (se.y - nw.y) * (r0 + r) / (out - 1)) / 256))) * 180 / Math.PI;
+      for (var si = 0; si < N; si++) {
+        onProgress('Colour: scene ' + (si + 1) + '/' + N);
+        var sc = scenes[si], z = UTM.zoneOfEpsg(sc.properties['proj:epsg']), ex = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+        for (var k = 0; k <= 8; k++) for (var m = 0; m <= 8; m++) {
+          var p = UTM.forward(lons[Math.round(k * (out - 1) / 8)], lats[Math.round(m * (R - 1) / 8)], z.zone, z.south);
+          ex.minX = Math.min(ex.minX, p.x); ex.maxX = Math.max(ex.maxX, p.x); ex.minY = Math.min(ex.minY, p.y); ex.maxY = Math.max(ex.maxY, p.y);
+        }
+        var tci, scl;
+        try { tci = await readWin(sc.assets.visual.href, mpp, ex); scl = tci && await readWin(sc.assets.scl.href, 20, ex); }
+        catch (e) { if (N === 1) throw e; continue; } // one bad scene is skipped
+        if (!tci || !scl) continue;
+        var sk = scl.bands[0], R0 = tci.bands[0], G0 = tci.bands[1], B0 = tci.bands[2], got = 0;
+        for (r = 0; r < R; r++) for (c = 0; c < out; c++) {
+          var q = UTM.forward(lons[c], lats[r], z.zone, z.south), gx = (q.x - tci.ox) / tci.rx - 0.5 - tci.x0, gy = (q.y - tci.oy) / tci.ry - 0.5 - tci.y0;
+          if (gx < 0 || gy < 0 || gx > tci.w - 1 || gy > tci.h - 1) continue;
+          var ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy, i0 = iy * tci.w + ix, i1 = ix + 1 < tci.w ? i0 + 1 : i0, i2 = iy + 1 < tci.h ? i0 + tci.w : i0, i3 = i2 + (i1 - i0);
+          var rgb = [0, 0, 0];
+          [R0, G0, B0].forEach(function (ch, d) { rgb[d] = Math.round((ch[i0] * (1 - fx) + ch[i1] * fx) * (1 - fy) + (ch[i2] * (1 - fx) + ch[i3] * fx) * fy); });
+          var nn = Math.round(gx) + Math.round(gy) * tci.w - ix - iy * tci.w + i0; // nearest pixel index
+          nn = Math.min(Math.max(nn, 0), tci.w * tci.h - 1);
+          var nr = R0[nn] + G0[nn] + B0[nn];
+          var pi = r * out + c, sx = Math.floor((q.x - scl.ox) / scl.rx - scl.x0), sy = Math.floor((q.y - scl.oy) / scl.ry - scl.y0);
+          if (si === 0 && nr > 0) { fb[pi * 3] = rgb[0]; fb[pi * 3 + 1] = rgb[1]; fb[pi * 3 + 2] = rgb[2]; }
+          if (sx < 0 || sy < 0 || sx >= scl.w || sy >= scl.h || SCL_MASK.indexOf(sk[sy * scl.w + sx]) >= 0 || nr === 0) continue;
+          var o3 = (cnt[pi]++ * P + pi) * 3; vals[o3] = rgb[0]; vals[o3 + 1] = rgb[1]; vals[o3 + 2] = rgb[2]; got++;
+        }
+        if (got) usedScene[si] = true;
+      }
+      var img = cctx.createImageData(out, R), tmp = [];
+      for (var pi2 = 0; pi2 < P; pi2++) {
+        var cn = cnt[pi2];
+        for (var ch = 0; ch < 3; ch++) {
+          var v;
+          if (!cn) v = fb[pi2 * 3 + ch];
+          else {
+            tmp.length = 0;
+            for (var u = 0; u < cn; u++) tmp.push(vals[(u * P + pi2) * 3 + ch]);
+            tmp.sort(function (x, y) { return x - y; });
+            v = cn % 2 ? tmp[(cn - 1) / 2] : Math.round((tmp[cn / 2 - 1] + tmp[cn / 2]) / 2);
+          }
+          img.data[pi2 * 4 + ch] = v;
+        }
+        img.data[pi2 * 4 + 3] = 255;
+        if (!cn) empty++;
+      }
+      cctx.putImageData(img, 0, r0);
+    }
+    if (empty > 0.02 * out * out) warnings.push('Colour: ' + Math.round(empty / (out * out) * 100) + '% of pixels had no cloud-free sample; filled from the least cloudy scene.');
+    var years = scenes.filter(function (s, i) { return usedScene[i]; }).map(function (s) { return +String(s.properties.datetime).slice(0, 4); }).sort();
+    if (!years.length) throw new Error('no usable pixels in any scene');
+    ctx.addCredit('Contains modified Copernicus Sentinel data ' + (years[0] === years[years.length - 1] ? years[0] : years[0] + '\u2013' + years[years.length - 1]));
+    var ms = Date.now() - t0;
+    console.log('Colour time: ' + ms + ' ms (' + out + ' px, ' + N + ' scenes, ' + empty + ' unfilled px)');
+    return { jpg: new Uint8Array(await (await cv.convertToBlob({ type: 'image/jpeg', quality: 0.9 })).arrayBuffer()), ms: ms };
+  }
+
   function round3(v) { return (Math.round(v * 1000) / 1000).toFixed(3); }
 
   async function exportHeightmap(state, onProgress) {
@@ -406,7 +529,13 @@
       used.push({ label: 'Terrain Tiles zoom ' + zoom, n: left });
     }
     var heightSource = used.length === 1 ? used[0].label : used.map(function (u) { return u.label + ' ' + Math.round(u.n / heights.length * 100) + '%'; }).join(', ');
-    var n = normalise(heights);
+    var n = normalise(heights), colourMs = 0;
+    if (typeof GeoTIFF !== 'undefined') {
+      try {
+        var col = await colourJpeg(b, colourSide, ctx, warnings, function (m) { onProgress(m, warnings); });
+        ctx.addFile('colour.jpg', col.jpg); colourMs = col.ms;
+      } catch (e) { ctx.addFailure('Sentinel-2 colour', e.message); warnings.push('colour.jpg not saved. ' + e.message); }
+    }
     var satOut = Math.min(size, SATELLITE_MAX_SIZE), satJpg = null, satFailed = '';
     if (state.satellite) {
       if (satOut < size) warnings.push('Satellite texture capped at ' + SATELLITE_MAX_SIZE + ' x ' + SATELLITE_MAX_SIZE + ' pixels (heightmap is ' + size + ').');
@@ -433,12 +562,12 @@
     var zipName = round3(cLat) + '_' + round3(cLon) + '-' + state.engine + '-' + size + '.zip';
     download(zipName, makeZip(ctx.files), 'application/zip');
     if (satJpg) download('satellite.jpg', satJpg, 'image/jpeg'); // Esri imagery stays outside the zip (licence warning)
-    return { warnings: warnings, lowest: n.lowest, highest: n.highest, failures: ctx.failures, estimateMB: estMB, zipName: zipName };
+    return { warnings: warnings, lowest: n.lowest, highest: n.highest, failures: ctx.failures, estimateMB: estMB, zipName: zipName, colourMs: colourMs };
   }
 
   var Heightmap = {
     TILE_URL: TILE_URL, SATELLITE_URL: SATELLITE_URL, MAX_ZOOM: MAX_ZOOM, MAX_TILES: MAX_TILES, DATA_RESOLUTION_M: DATA_RESOLUTION_M,
-    decodeTerrarium: decodeTerrarium, lngLatToPixel: lngLatToPixel, pickZoom: pickZoom, sampleGrid: sampleGrid, bicubic: bicubic, LCC: LCC, pickTerrariumZoom: pickTerrariumZoom,
+    decodeTerrarium: decodeTerrarium, lngLatToPixel: lngLatToPixel, pickZoom: pickZoom, sampleGrid: sampleGrid, bicubic: bicubic, LCC: LCC, UTM: UTM, pickTerrariumZoom: pickTerrariumZoom,
     normalise: normalise, encodeRaw: encodeRaw, encodePng16: encodePng16, settingsText: settingsText, makeZip: makeZip, export: exportHeightmap
   };
   if (typeof window !== 'undefined') window.Heightmap = Heightmap;
