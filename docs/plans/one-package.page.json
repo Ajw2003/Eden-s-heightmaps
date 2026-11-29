@@ -4,7 +4,7 @@
  "pageType": "proposal",
  "approval": "Design approved: one package",
  "short": {
-  "lead": "One Export button makes a single zip with the heightmap, a current colour image and OpenStreetMap masks, with a credits file; government photos are added only after each country's licence is confirmed. I need you to answer the four questions below.",
+  "lead": "One Export button makes a single zip with the heightmap, a current colour image, sharp government photos for France, the Netherlands, Spain and Austria, and OpenStreetMap masks, with a credits file; I need you to answer the four questions below.",
   "hint": "Tap a step to see it.",
   "key": [
    [
@@ -43,7 +43,7 @@
     "Countries",
     "A toggle per supported country",
     "",
-    "France, the Netherlands, Spain, Switzerland, Austria and the USA all let web pages download their aerial photos (tested from here). None of the licences is confirmed yet, and the USA's newer NAIP years are under review. Each toggle is switched on only after I confirm that country's licence allows sold games; any that does not is left out and named.",
+    "All six let web pages download their photos (tested from here). Licences, from each agency's published terms: France IGN BD ORTHO, Licence Ouverte 2.0 (commercial use allowed); Netherlands Beeldmateriaal, CC BY 4.0; Spain PNOA, CC BY 4.0 (recent years); Austria basemap.at, CC BY 4.0. Two need a closer look before their toggle goes on: Switzerland (swisstopo data is free for commercial use with credit, but its imagery terms were reportedly changed) and the USA (USGS imagery is public domain, but newer NAIP years are under review).",
     "Nothing from you."
    ],
    [
