@@ -1,0 +1,6 @@
+command: node tests/failure.test.js
+exit code: timeout
+--- stdout ---
+
+--- stderr ---
+timed out after 25 s

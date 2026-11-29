@@ -1,0 +1,8 @@
+command: node tests/countries.test.js sea
+exit code: 0
+--- stdout ---
+sea: no country toggles shown
+countries.test.js sea: passed
+
+--- stderr ---
+

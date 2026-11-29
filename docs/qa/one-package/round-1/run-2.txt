@@ -1,0 +1,10 @@
+command: node tests/countries.test.js nl
+exit code: 0
+--- stdout ---
+Colour source: Sentinel-2 0%, Netherlands aerial photo 100% | FAILED.txt ON: These sources failed; the rest of the export is complete.
+OpenStreetMap masks: overpass-api.de: Failed to fetch; overpass.private.coffee: Failed to fetch
+mean abs Laplacian ON 29.72 OFF 1.43 ratio 20.81
+countries.test.js nl: passed
+
+--- stderr ---
+
