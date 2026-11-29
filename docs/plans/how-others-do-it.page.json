@@ -25,8 +25,8 @@
     "Nobody I found bakes Esri or Google imagery into a game without a licence. Each route trades sharpness, cost and being online.",
     "Nothing from you.",
     {
-     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22190%22%20viewBox%3D%220%200%20320%20190%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22190%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Cg%20stroke%3D%22%2399a%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%22148%22%20height%3D%2282%22%20rx%3D%226%22%20fill%3D%22%23e6f2e6%22/%3E%3Crect%20x%3D%22164%22%20y%3D%228%22%20width%3D%22148%22%20height%3D%2282%22%20rx%3D%226%22%20fill%3D%22%23e3eafc%22/%3E%3Crect%20x%3D%228%22%20y%3D%2298%22%20width%3D%22148%22%20height%3D%2284%22%20rx%3D%226%22%20fill%3D%22%23fdf0e0%22/%3E%3Crect%20x%3D%22164%22%20y%3D%2298%22%20width%3D%22148%22%20height%3D%2284%22%20rx%3D%226%22%20fill%3D%22%23f2e6f2%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23223%22%20font-weight%3D%22bold%22%3E%3Ctext%20x%3D%2216%22%20y%3D%2226%22%3E1.%20Open%20data%20only%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%2226%22%3E2.%20Stream%2C%20don%27t%20bake%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%22116%22%3E3.%20License%20it%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%22116%22%3E4.%20Real%20shape%20%2B%20fake%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%22130%22%3E%20%20%20detail%3C/text%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23445%22%3E%3Ctext%20x%3D%2216%22%20y%3D%2244%22%3EHeightmapper%2C%20TerreSculptor%2C%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%2258%22%3Ethis%20tool%20today%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%2276%22%3EFree%3B%2030%20m%20outside%20lidar%3C/text%3E%0A%3Ctext%20x%3D%22172%22%20y%3D%2244%22%3EEsri%20ArcGIS%20Maps%20SDK%2C%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%2258%22%3ECesium%20%2B%20Google%203D%20Tiles%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%2276%22%3ESharp%3B%20online%20%2B%20fees%3C/text%3E%0A%3Ctext%20x%3D%2216%22%20y%3D%22134%22%3EFlight%20Simulator%3A%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%22148%22%3EMicrosoft%20owns%20Bing%20data%2C%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%22162%22%3EAI%20builds%203D%20from%20photos%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%22176%22%3EBig-studio%20budgets%3C/text%3E%0A%3Ctext%20x%3D%22172%22%20y%3D%22148%22%3EWorld%20Machine%2C%20Gaea%3A%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%22162%22%3Eimport%2030%20m%20DEM%2C%20add%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%22176%22%3Eerosion%20detail%3C/text%3E%3C/g%3E%3C/svg%3E",
-     "alt": "Four boxes: open data only; stream instead of baking with Esri or Cesium and Google; license it like Flight Simulator; import real shape and add generated detail with World Machine or Gaea",
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22190%22%20viewBox%3D%220%200%20320%20190%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22190%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Cg%20stroke%3D%22%2399a%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%22148%22%20height%3D%2282%22%20rx%3D%226%22%20fill%3D%22%23e6f2e6%22/%3E%3Crect%20x%3D%22164%22%20y%3D%228%22%20width%3D%22148%22%20height%3D%2282%22%20rx%3D%226%22%20fill%3D%22%23e3eafc%22/%3E%3Crect%20x%3D%228%22%20y%3D%2298%22%20width%3D%22148%22%20height%3D%2284%22%20rx%3D%226%22%20fill%3D%22%23fdf0e0%22/%3E%3Crect%20x%3D%22164%22%20y%3D%2298%22%20width%3D%22148%22%20height%3D%2284%22%20rx%3D%226%22%20fill%3D%22%23f2e6f2%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23223%22%20font-weight%3D%22bold%22%3E%3Ctext%20x%3D%2216%22%20y%3D%2226%22%3E1.%20Open%20data%20only%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%2226%22%3E2.%20Stream%2C%20don%27t%20bake%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%22116%22%3E3.%20License%20it%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%22116%22%3E4.%20Real%20shape%20%2B%20fake%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%22130%22%3E%20%20%20detail%3C/text%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23445%22%3E%3Ctext%20x%3D%2216%22%20y%3D%2244%22%3EHeightmapper%2C%20Mapzen-based%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%2258%22%3Egenerator%2C%20this%20tool%20today%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%2276%22%3EFree%3B%2030%20m%20outside%20lidar%3C/text%3E%0A%3Ctext%20x%3D%22172%22%20y%3D%2244%22%3EEsri%20ArcGIS%20Maps%20SDK%2C%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%2258%22%3ECesium%20%2B%20Google%203D%20Tiles%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%2276%22%3ESharp%3B%20online%20%2B%20fees%3C/text%3E%0A%3Ctext%20x%3D%2216%22%20y%3D%22134%22%3EFlight%20Simulator%3A%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%22148%22%3EBing%20Maps%20data%2C%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%22162%22%3EAI%20pulls%203D%20buildings%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%22176%22%3Efrom%20imagery%3C/text%3E%0A%3Ctext%20x%3D%22172%22%20y%3D%22148%22%3ETerreSculptor%3A%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%22162%22%3Eimport%2030%20m%20DEM%2C%20add%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%22176%22%3Eerosion%20detail%3C/text%3E%3C/g%3E%3C/svg%3E",
+     "alt": "Four boxes: open data only; stream instead of baking with Esri or Cesium and Google; license it like Flight Simulator; import real shape and add generated detail with TerreSculptor",
      "caption": "Our tool today is route 1."
     }
    ],
@@ -35,7 +35,7 @@
     "Route 2",
     "Stream, don't bake",
     "",
-    "Esri's own ArcGIS Maps SDK for Unity and Unreal puts Esri imagery and elevation inside a game legally: the game fetches it live with an ArcGIS account key, shows \"Powered by Esri\" and the data credits, and pays per use above a free amount. Cesium for Unreal and Unity does the same with Google's 3D city models; Google's terms forbid caching or offline use.",
+    "Esri's ArcGIS Maps SDK for Unity and Unreal lets a commercial app show Esri imagery and elevation if it has an ArcGIS account and access token and shows \"Powered by Esri\" plus the data credits. I could not find whether a game needs a separate runtime licence. Cesium for Unreal (Apache 2.0) can stream Google's Photorealistic 3D Tiles; Google's terms forbid caching and offline use and require the Google logo, and commercial Cesium ion use needs a paid plan (forum answers conflict).",
     "Nothing from you."
    ],
    [
@@ -43,7 +43,7 @@
     "Route 3",
     "License it",
     "",
-    "Microsoft Flight Simulator uses Microsoft's own Bing Maps imagery, and Blackshark.ai's AI turns the flat photos into 3D buildings and trees. That is the single-photo idea you asked about, done under a licence the owner holds.",
+    "Microsoft Flight Simulator uses Bing Maps data. Azure AI and Blackshark.ai pull 3D buildings out of the flat imagery. That is the single-photo idea you asked about. I did not find its licensing terms.",
     "Nothing from you."
    ],
    [
@@ -51,7 +51,7 @@
     "Route 4",
     "Real shape, generated detail",
     "",
-    "Terrain tools such as World Machine and TerreSculptor import real 30 m elevation, then add erosion and rock detail procedurally. The large shape is real, and the fine detail is generated, so there is no licence question.",
+    "Terrain tools such as TerreSculptor import real elevation (DEM, GeoTIFF, HGT), and generated detail can then be added on top. World Machine exports heightmaps, but I could not confirm it imports real-world data. The only licence is the elevation data's own open-data terms, the same as today.",
     "Nothing from you."
    ],
    [
@@ -88,13 +88,13 @@
      "A",
      "Route 4: detail generator on top of real shape",
      1,
-     "Adds believable erosion and rock detail to the exported heightmap inside our tool; free, offline, nothing to license, and fits your set-dressing workflow."
+     "Adds believable erosion and rock detail to the exported heightmap inside our tool; free, offline, and fits your set-dressing workflow."
     ],
     [
      "B",
      "Route 2: a guide for Esri's ArcGIS Maps SDK in Unity and Unreal",
      0,
-     "The legal way to get sharp Esri imagery and terrain in a sold game; needs an ArcGIS account, internet while playing, and usage fees above the free amount."
+     "A route to sharp Esri imagery and terrain in a sold game: needs an ArcGIS account, an access token and attribution. Whether games need an extra runtime licence is unconfirmed."
     ],
     [
      "C",
@@ -103,7 +103,7 @@
      "Finish the open-data fixes first, decide on more later."
     ]
    ],
-   "A, because it gives you sharper-looking terrain everywhere with no fees, no internet and no licence risk."
+   "A, because it adds believable detail everywhere with no fees, no internet and no new licence beyond the open data we already use."
   ]
  ],
  "wrapup": {
