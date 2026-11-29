@@ -1,0 +1,109 @@
+{
+ "title": "Sharper heightmaps without blur",
+ "eyebrow": "Proposal · nothing built yet",
+ "pageType": "proposal",
+ "approval": "Design approved: sharper heights",
+ "short": {
+  "lead": "No free height data anywhere matches the colour photo's sharpness, but the steps can go without blur, and lidar can be used where it exists; I need you to pick one option.",
+  "hint": "Tap a step to see it.",
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "bulb",
+    "The limit",
+    "Height data is far coarser than photos",
+    "",
+    "A camera photo is about 0.5 m per pixel. Free height data at Lake Louise is 30 m per pixel: one height for every 30 by 30 m square. Sharper heights need lidar (a laser survey from a plane), which only covers some places.",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22170%22%20viewBox%3D%220%200%20320%20170%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22170%22%20fill%3D%22%23f4f6fb%22/%3E%3Cg%20fill%3D%22%23223%22%3E%3Ctext%20x%3D%2210%22%20y%3D%2222%22%20font-weight%3D%22bold%22%3EMetres%20per%20pixel%20%28smaller%20%3D%20sharper%29%3C/text%3E%0A%3Ctext%20x%3D%2210%22%20y%3D%2248%22%3EColour%20photo%20%28Esri%29%3C/text%3E%3Crect%20x%3D%22150%22%20y%3D%2238%22%20width%3D%222%22%20height%3D%2214%22%20fill%3D%22%232a6fdb%22/%3E%3Ctext%20x%3D%22160%22%20y%3D%2250%22%3E~0.5%3C/text%3E%0A%3Ctext%20x%3D%2210%22%20y%3D%2274%22%3ECanada%20lidar%3C/text%3E%3Crect%20x%3D%22150%22%20y%3D%2264%22%20width%3D%228%22%20height%3D%2214%22%20fill%3D%22%232a7%22/%3E%3Ctext%20x%3D%22164%22%20y%3D%2276%22%3E1-2%2C%20not%20Lake%20Louise%3C/text%3E%0A%3Ctext%20x%3D%2210%22%20y%3D%22100%22%3EUSA%20lidar%20%283DEP%29%3C/text%3E%3Crect%20x%3D%22150%22%20y%3D%2290%22%20width%3D%224%22%20height%3D%2214%22%20fill%3D%22%232a7%22/%3E%3Ctext%20x%3D%22160%22%20y%3D%22102%22%3E1%2C%20USA%20only%3C/text%3E%0A%3Ctext%20x%3D%2210%22%20y%3D%22126%22%3ECanada%20MRDEM%20/%20world%3C/text%3E%3Crect%20x%3D%22150%22%20y%3D%22116%22%20width%3D%22120%22%20height%3D%2214%22%20fill%3D%22%23c84%22/%3E%3Ctext%20x%3D%22160%22%20y%3D%22146%22%3E30%3A%20the%20best%20free%20data%20at%20Lake%20Louise%3C/text%3E%3C/g%3E%3C/svg%3E",
+     "alt": "Bar chart of metres per pixel: colour photo 0.5, Canada lidar 1 to 2 but not at Lake Louise, USA lidar 1, and 30 for the best free data at Lake Louise",
+     "caption": "I checked Canada's lidar coverage at Lake Louise: the nearest is 48 km away."
+    }
+   ],
+   [
+    "image",
+    "No blur",
+    "Steps removed by using the right data",
+    "",
+    "The steps came from fetching tiles finer than the data. Fetching tiles that match the data (zoom 12 tiles, 24 m per pixel, close to the 30 m data) and joining points with smooth curves removes most steps with no blur filter.",
+    "Nothing from you.",
+    {
+     "src": "../qa/heightmap-exporter/bicubic-compare.png",
+     "alt": "Two shaded views of the Lake Louise slope: left, smooth with mountain shape; right, the maze of steps",
+     "caption": "Left: matched tiles with smooth curves, with faint steps left. Right: today's finer tiles with 1 m steps."
+    }
+   ],
+   [
+    "lock",
+    "Approve",
+    "You approve it",
+    "you",
+    "A line in the decisions log.",
+    "Pick an option, then send the approval line."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "chg",
+   "heightmap.js",
+   "Picks the best source for the box, then joins points with smooth curves.",
+   null,
+   "The peak at Lake Louise drops 19 m with matched tiles (2,290 to 2,271 m), because the coarser tiles average the summit. Lidar areas keep summits accurate.",
+   [
+    "Too-fine tiles with 1 m stairs.",
+    "Right-sized data, smooth curves, lidar where it exists.",
+    "Steps gone without blurring; real 1-2 m detail wherever lidar covers your box."
+   ],
+   null
+  ]
+ ],
+ "choices": [
+  [
+   "first",
+   "Which fix?",
+   [
+    [
+     "A",
+     "Best source by place: lidar where it exists, smooth 30 m elsewhere",
+     1,
+     "Canada's 1 and 2 m lidar (checked: browsers may download it), then the USA's 1 m lidar if its server allows browsers. In the rest of Canada, Canada's 30 m MRDEM, which stores exact decimal heights and so has no steps at all (checked: browsers may download it). Elsewhere, matched tiles with smooth curves; Copernicus 30 m was ruled out because it blocks browsers. Needs one small library to read the lidar files (geotiff.js, MIT licence)."
+    ],
+    [
+     "B",
+     "Matched tiles with smooth curves only",
+     0,
+     "Works worldwide, no new library, removes the steps. Never sharper than 30 m, even where lidar exists."
+    ],
+    [
+     "C",
+     "The earlier smoothing fix",
+     0,
+     "Simplest, but blurs; you said you do not want blur. This page replaces docs/plans/heightmap-smoothing.html."
+    ]
+   ],
+   "A, because it gives you the sharpest real data wherever it exists and still removes the steps everywhere else."
+  ]
+ ],
+ "wrapup": {
+  "summary": "Remove the heightmap steps without blur, and use lidar where it exists.",
+  "changing": "How heightmap.js picks and joins its height data.",
+  "blocking": "Your pick: A, B or C.",
+  "next": "After you approve, I plan the build.",
+  "todo": [
+   "Look at the two pictures.",
+   "Pick an option under Your choices.",
+   "Tap <b>Copy my reply</b> and send it."
+  ]
+ }
+}
