@@ -66,5 +66,17 @@ const H = require('../heightmap.js');
 
   const t = H.settingsText({ engine: 'unreal', size: 1009, lowest: 100, highest: 612, sideMetres: 10080, bounds: b, zoom: 12, warnings: ['W1'] });
   assert(/Scale X = Y: 1000\.00/.test(t) && /Scale Z: 100\.00/.test(t) && /W1/.test(t) && /Terrain Tiles on AWS/.test(t));
+  // makeZip: parse with Node reader and with python zipfile
+  const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), readZip = require('./zip-read.js');
+  const inFiles = [{ name: 'a.txt', data: new TextEncoder().encode('hello') }, { name: 'masks/ü.png', data: Uint8Array.from({ length: 1000 }, (_, i) => i * 7 & 255) }, { name: 'empty', data: new Uint8Array(0) }];
+  const zb = Buffer.from(H.makeZip(inFiles)), rz = readZip(zb);
+  assert.deepStrictEqual(Object.keys(rz), ['a.txt', 'masks/ü.png', 'empty']);
+  inFiles.forEach((f) => assert(Buffer.from(f.data).equals(rz[f.name]), 'node content ' + f.name));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zip-')), zp = path.join(tmp, 't.zip');
+  fs.writeFileSync(zp, zb);
+  const py = cp.execFileSync('python3', ['-I', '-c', 'import sys,zipfile,hashlib,json\nz=zipfile.ZipFile(sys.argv[1])\nassert z.testzip() is None\nprint(json.dumps({i.filename:hashlib.sha256(z.read(i)).hexdigest() for i in z.infolist()}))', zp]).toString();
+  const got = JSON.parse(py);
+  inFiles.forEach((f) => assert.strictEqual(got[f.name], require('crypto').createHash('sha256').update(f.data).digest('hex'), 'python content ' + f.name));
+  fs.rmSync(tmp, { recursive: true });
   console.log('heightmap.test.js: all passed');
 })().catch((e) => { console.error(e); process.exit(1); });

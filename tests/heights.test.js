@@ -4,6 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
+const readZip = require('./zip-read.js');
 
 const root = path.resolve(__dirname, '..'), qa = path.join(root, 'docs/qa/one-package');
 const CASES = {
@@ -22,7 +23,7 @@ async function run(c) {
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true })).newPage();
     await page.route('**/tile.openstreetmap.org/**', (r) => r.abort());
     const files = {};
-    page.on('download', async (d) => { files[d.suggestedFilename()] = fs.readFileSync(await d.path()); });
+    page.on('download', async (d) => { const b = fs.readFileSync(await d.path()), n = d.suggestedFilename(); if (n.endsWith('.zip')) { files.zipName = n; Object.assign(files, readZip(b)); } else files[n] = b; });
     await page.goto('http://localhost:' + server.address().port + '/index.html');
     await page.check(`input[value=${c.engine}]`);
     await page.evaluate((c) => {
@@ -36,6 +37,8 @@ async function run(c) {
       if (Date.now() - t > 45000) throw new Error('timeout; status: ' + await page.locator('#status').textContent());
       await page.waitForTimeout(500);
     }
+    assert(/\.zip$/.test(files.zipName) && files['CREDITS.txt'], 'zip has CREDITS.txt');
+    if (!c.fuji) assert(/CanElevation/.test(files['CREDITS.txt'].toString()), 'NRCan credit');
     const txt = files['terrain-settings.txt'].toString();
     assert(c.src.test(txt), 'source line: ' + txt.split('\n').filter((l) => /Height source|Warn|^  /.test(l)).slice(0, 12).join(' | '));
     if (c.fuji) { const hi = +/Highest point: ([\d.]+) m/.exec(txt)[1]; assert(Math.abs(hi - 3776) < 50, 'highest ' + hi); }

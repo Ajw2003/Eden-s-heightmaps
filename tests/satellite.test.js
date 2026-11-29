@@ -3,6 +3,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const readZip = require('./zip-read.js');
 
 function rgbPng(w, h, pix) {
   const chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]); const o = Buffer.alloc(4); o.writeUInt32BE(d.length); const c = Buffer.alloc(4); c.writeUInt32BE(zlib.crc32(b)); return Buffer.concat([o, b, c]); };
@@ -25,7 +26,7 @@ const NOTE = 'Prototyping only: Esri imagery may not ship in a game you sell.';
   let satHits = [];
   await page.route('**/server.arcgisonline.com/**', (r) => { satHits.push(r.request().url()); r.fulfill({ contentType: 'image/png', body: checker }); });
   let files = {};
-  page.on('download', async (d) => { files[d.suggestedFilename()] = fs.readFileSync(await d.path()); });
+  page.on('download', async (d) => { const b = fs.readFileSync(await d.path()), n = d.suggestedFilename(); if (n.endsWith('.zip')) { files.zipName = n; Object.assign(files, readZip(b)); } else files[n] = b; });
   await page.goto('file://' + path.join(root, 'index.html'));
 
   async function run(tick) {
@@ -55,6 +56,7 @@ const NOTE = 'Prototyping only: Esri imagery may not ship in a game you sell.';
   await page.waitForFunction(() => !document.getElementById('export').disabled);
   await run(false);
   assert(files['heightmap.raw'] && !files['satellite.jpg'], 'no satellite.jpg when unticked');
+  assert(!files['FAILED.txt']);
   assert(!files['terrain-settings.txt'].toString().includes('Satellite texture') && satHits.length === 0);
   console.log('unticked: no satellite.jpg, no satellite section, no Esri requests');
 
@@ -63,9 +65,11 @@ const NOTE = 'Prototyping only: Esri imagery may not ship in a game you sell.';
   await page.route('**/server.arcgisonline.com/**', (r) => r.fulfill({ status: 404, body: '' }));
   await run(true);
   assert(files['heightmap.raw'] && !files['satellite.jpg']);
+  assert(/^satellite: Satellite tile/m.test(files['FAILED.txt'].toString()), 'FAILED.txt names satellite');
   const st = await page.locator('#status').textContent();
   assert(/Satellite tile \d+\/\d+\/\d+ failed: HTTP 404/.test(st), st);
   console.log('failed tile: heightmap still saved; status:', st);
   await browser.close();
+  assert(files['terrain-settings.txt'] && !Object.keys(files).includes('satellite.jpg'));
   console.log('satellite.test.js: all passed');
 })().catch((e) => { console.error(e); process.exit(1); });

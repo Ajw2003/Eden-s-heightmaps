@@ -3,6 +3,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const readZip = require('./zip-read.js');
 
 function blankPng() {
   const chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]); const o = Buffer.alloc(4); o.writeUInt32BE(d.length); const c = Buffer.alloc(4); c.writeUInt32BE(zlib.crc32(b)); return Buffer.concat([o, b, c]); };
@@ -18,7 +19,7 @@ function blankPng() {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true })).newPage();
   await page.route('**/tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: blankPng() }));
   const files = {};
-  page.on('download', async (d) => { const p = await d.path(); files[d.suggestedFilename()] = fs.readFileSync(p); });
+  page.on('download', async (d) => { const p = await d.path(), b = fs.readFileSync(p), n = d.suggestedFilename(); if (n.endsWith('.zip')) { files.zipName = n; Object.assign(files, readZip(b)); } else files[n] = b; });
   await page.goto('file://' + path.join(root, 'index.html'));
 
   // set engine, then box, then size (the size change re-enables Export)
@@ -38,7 +39,10 @@ function blankPng() {
   await setup('unity', 513, 5);
   await page.click('#export');
   assert(await page.locator('#export').isDisabled(), 'button disabled while running');
-  await waitFiles(['heightmap.raw', 'terrain-settings.txt', 'preview.png'], 120000);
+  await waitFiles(['heightmap.raw', 'terrain-settings.txt', 'preview.png', 'CREDITS.txt'], 120000);
+  assert(/^35\.36\d_138\.727-unity-513\.zip$/.test(files.zipName), files.zipName);
+  assert(!files['FAILED.txt'], 'no FAILED.txt when nothing failed');
+  assert(/Terrain Tiles on AWS/.test(files['CREDITS.txt'].toString()));
   assert.strictEqual(files['heightmap.raw'].length, 513 * 513 * 2);
   const txt = files['terrain-settings.txt'].toString();
   const hi = +/Highest point: ([\d.]+) m/.exec(txt)[1];
@@ -51,6 +55,7 @@ function blankPng() {
   await setup('unreal', 1009, 5);
   await page.click('#export');
   await waitFiles(['heightmap.png'], 120000);
+  assert(/-unreal-1009\.zip$/.test(files.zipName), files.zipName);
   const p = files['heightmap.png'];
   assert.deepStrictEqual([...p.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
   assert.strictEqual(p[24], 16); assert.strictEqual(p[25], 0);

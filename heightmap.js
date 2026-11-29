@@ -5,6 +5,8 @@
   var SATELLITE_MAX_ZOOM = 18, SATELLITE_MAX_SIZE = 4096;
   var PROTOTYPE_NOTE = 'Prototyping only: Esri imagery may not ship in a game you sell.';
   var SATELLITE_CREDIT = 'Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
+  var COLOUR_MAX = 8192;      // colour image side cap (colour itself arrives in #11)
+  var NRCAN_ZIP_CREDIT = 'Contains information licensed under the Open Government Licence \u2013 Canada (NRCan CanElevation)';
   var MAX_ZOOM = 15;          // finest zoom the data has
   var MAX_TILES = 256;        // most tiles one export may fetch
   var DATA_RESOLUTION_M = 30; // source data resolution
@@ -146,6 +148,25 @@
   async function deflate(bytes) {
     var s = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
     return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+
+  // STORED zip (no compression). files = [{name, data: Uint8Array}]; names are UTF-8, "dir/x.png" makes folders.
+  function makeZip(files) {
+    var enc = new TextEncoder(), parts = [], central = [], off = 0;
+    function u16(v) { return [v & 255, v >> 8 & 255]; }
+    function u32(v) { return [v & 255, v >> 8 & 255, v >> 16 & 255, v >>> 24]; }
+    files.forEach(function (f) {
+      var nm = enc.encode(f.name), crc = crc32(f.data), n = f.data.length;
+      var common = [].concat(u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(n), u32(n), u16(nm.length), u16(0)); // flags UTF-8, method 0, DOS 1980-01-01
+      parts.push(new Uint8Array([0x50, 0x4b, 3, 4].concat(u16(20), common)), nm, f.data);
+      central.push(new Uint8Array([0x50, 0x4b, 1, 2].concat(u16(20), u16(20), common, u16(0), u16(0), u16(0), u32(0), u32(off))), nm);
+      off += 30 + nm.length + n;
+    });
+    var cdLen = central.reduce(function (a, p) { return a + p.length; }, 0);
+    var end = new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0].concat(u16(files.length), u16(files.length), u32(cdLen), u32(off), u16(0)));
+    var all = parts.concat(central, [end]), out = new Uint8Array(all.reduce(function (a, p) { return a + p.length; }, 0)), o = 0;
+    all.forEach(function (p) { out.set(p, o); o += p.length; });
+    return out;
   }
 
   async function encodePng16(u16, size) {
@@ -297,6 +318,8 @@
     return gx < 0 || gy < 0 || gx > s.w - 1 || gy > s.h - 1 ? NaN : bicubic(s.grid, s.w, s.h, gx, gy);
   }
 
+  function round3(v) { return (Math.round(v * 1000) / 1000).toFixed(3); }
+
   async function exportHeightmap(state, onProgress) {
     onProgress = onProgress || function () {};
     var b = normBounds(state.bounds), size = state.size, side = sideMetres(b), warnings = [], used = [], nrcan = false;
@@ -304,6 +327,16 @@
     if (mpp < DATA_RESOLUTION_M) warnings.push('This size is finer than the ~30 m source data; extra detail is smoothed, not real.');
     var heights = new Float32Array(size * size).fill(NaN), left = heights.length;
     var cLon = (b.west + b.east) / 2, cLat = (b.north + b.south) / 2;
+    // Per-export context: later sources call addCredit / addFailure; files go in the one zip.
+    var ctx = { files: [], credits: [], failures: [],
+      addFile: function (name, data) { ctx.files.push({ name: name, data: typeof data === 'string' ? new TextEncoder().encode(data) : data }); },
+      addCredit: function (text) { if (ctx.credits.indexOf(text) < 0) ctx.credits.push(text); },
+      addFailure: function (source, reason) { ctx.failures.push(source + ': ' + reason); } };
+    var colourSide = Math.min(size, COLOUR_MAX);
+    var estMB = Math.max(1, Math.round((size * size * 2 + Math.min(size, 4096) * Math.min(size, 4096) * 0.5 + colourSide * colourSide * 0.5) / 1048576));
+    var estText = 'Estimated download: ' + estMB + ' MB' + (size > COLOUR_MAX ? ', colour capped at ' + COLOUR_MAX + ' px' : '');
+    var rawProgress = onProgress;
+    onProgress = function (m, w) { rawProgress(m + ' ' + estText + '.', w); };
 
     // Canada: 1 m lidar, 2 m lidar, then MRDEM 30 m; each fills pixels the earlier ones left empty.
     if (typeof GeoTIFF !== 'undefined' && inBox(CAN_BOX, cLon, cLat)) {
@@ -374,29 +407,39 @@
     }
     var heightSource = used.length === 1 ? used[0].label : used.map(function (u) { return u.label + ' ' + Math.round(u.n / heights.length * 100) + '%'; }).join(', ');
     var n = normalise(heights);
-    var satOut = Math.min(size, SATELLITE_MAX_SIZE), satJpg = null;
+    var satOut = Math.min(size, SATELLITE_MAX_SIZE), satJpg = null, satFailed = '';
     if (state.satellite) {
       if (satOut < size) warnings.push('Satellite texture capped at ' + SATELLITE_MAX_SIZE + ' x ' + SATELLITE_MAX_SIZE + ' pixels (heightmap is ' + size + ').');
       try { satJpg = await satelliteJpeg(b, satOut, function (m) { onProgress(m, warnings); }); }
-      catch (e) { warnings.push('Satellite texture not saved. ' + e.message); }
+      catch (e) { satFailed = e.message; warnings.push('Satellite texture not saved. ' + e.message); }
     }
     onProgress('Writing files…', warnings);
+    if (nrcan) ctx.addCredit(NRCAN_ZIP_CREDIT);
+    if (zoom !== null) ctx.addCredit(CREDITS);
     if (state.engine === 'unity') {
       // Unity's heights array starts at the terrain's south edge (unverified), so rows go south-first.
-      download('heightmap.raw', encodeRaw(n.u16, size, true), 'application/octet-stream');
+      ctx.addFile('heightmap.raw', encodeRaw(n.u16, size, true));
     } else {
-      download('heightmap.png', await encodePng16(n.u16, size), 'image/png');
+      ctx.addFile('heightmap.png', await encodePng16(n.u16, size));
     }
-    download('terrain-settings.txt', settingsText({ engine: state.engine, size: size, lowest: n.lowest, highest: n.highest, sideMetres: side, bounds: b, zoom: zoom === null ? 'none' : zoom, heightSource: heightSource, nrcan: nrcan, warnings: warnings, satellite: state.satellite ? satOut : 0 }), 'text/plain');
-    download('preview.png', await hillshadePng(heights, size, side / (size - 1)), 'image/png');
-    if (satJpg) download('satellite.jpg', satJpg, 'image/jpeg');
-    return { warnings: warnings, lowest: n.lowest, highest: n.highest };
+    if (satFailed) ctx.addFailure('satellite', satFailed);
+    ctx.addFile('terrain-settings.txt', settingsText({ engine: state.engine, size: size, lowest: n.lowest, highest: n.highest, sideMetres: side, bounds: b, zoom: zoom === null ? 'none' : zoom, heightSource: heightSource, nrcan: nrcan, warnings: warnings, satellite: state.satellite ? satOut : 0 }));
+    try {
+      if (typeof window !== 'undefined' && window.__failSource === 'preview') throw new Error('forced failure (test hook)');
+      ctx.addFile('preview.png', await hillshadePng(heights, size, side / (size - 1)));
+    } catch (e) { ctx.addFailure('preview', e.message); warnings.push('preview.png not saved. ' + e.message); }
+    ctx.addFile('CREDITS.txt', ctx.credits.join('\n') + '\n');
+    if (ctx.failures.length) ctx.addFile('FAILED.txt', 'These sources failed; the rest of the export is complete.\n' + ctx.failures.join('\n') + '\n');
+    var zipName = round3(cLat) + '_' + round3(cLon) + '-' + state.engine + '-' + size + '.zip';
+    download(zipName, makeZip(ctx.files), 'application/zip');
+    if (satJpg) download('satellite.jpg', satJpg, 'image/jpeg'); // Esri imagery stays outside the zip (licence warning)
+    return { warnings: warnings, lowest: n.lowest, highest: n.highest, failures: ctx.failures, estimateMB: estMB, zipName: zipName };
   }
 
   var Heightmap = {
     TILE_URL: TILE_URL, SATELLITE_URL: SATELLITE_URL, MAX_ZOOM: MAX_ZOOM, MAX_TILES: MAX_TILES, DATA_RESOLUTION_M: DATA_RESOLUTION_M,
     decodeTerrarium: decodeTerrarium, lngLatToPixel: lngLatToPixel, pickZoom: pickZoom, sampleGrid: sampleGrid, bicubic: bicubic, LCC: LCC, pickTerrariumZoom: pickTerrariumZoom,
-    normalise: normalise, encodeRaw: encodeRaw, encodePng16: encodePng16, settingsText: settingsText, export: exportHeightmap
+    normalise: normalise, encodeRaw: encodeRaw, encodePng16: encodePng16, settingsText: settingsText, makeZip: makeZip, export: exportHeightmap
   };
   if (typeof window !== 'undefined') window.Heightmap = Heightmap;
   if (typeof module !== 'undefined') module.exports = Heightmap;

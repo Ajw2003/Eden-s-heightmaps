@@ -3,6 +3,7 @@ const { chromium } = require('playwright');
 const assert = require('assert');
 const path = require('path');
 const zlib = require('zlib');
+const readZip = require('./zip-read.js');
 
 function png() { // 1x1 solid-colour PNG
   const crc = (b) => { let t = ~0; for (const x of b) { let c = (t ^ x) & 255; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t = (t >>> 8) ^ c; } return ~t >>> 0; };
@@ -19,6 +20,8 @@ function png() { // 1x1 solid-colour PNG
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, acceptDownloads: true });
   const page = await ctx.newPage();
   await page.route('**/tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: png() }));
+  let zipFiles = null;
+  page.on('download', async (d) => { if (d.suggestedFilename().endsWith('.zip')) zipFiles = readZip(require('fs').readFileSync(await d.path())); });
   await page.goto('file://' + path.join(root, 'index.html'));
   for (const t of ['Draw box', 'Unity', 'Unreal', 'Size (pixels per side)', 'Satellite texture', 'Export']) {
     assert(await page.getByText(t).first().isVisible(), 'README names a control missing from the page: ' + t);
@@ -36,6 +39,8 @@ function png() { // 1x1 solid-colour PNG
   const status = await page.locator('#status').textContent();
   await page.screenshot({ path: img('3-after-export.png') });
   assert(/^Done/.test(status), 'export finished: ' + status);
+  await page.waitForTimeout(500);
+  assert(zipFiles && zipFiles['terrain-settings.txt'] && zipFiles['CREDITS.txt'], 'zip has settings and credits');
   await browser.close();
   console.log('PASS readme-screenshots (status: ' + status + ')');
 })().catch((e) => { console.error(e); process.exit(1); });

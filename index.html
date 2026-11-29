@@ -147,7 +147,7 @@
     var warn = [];
     function show(msg, w) { warn = w || warn; statusOut.textContent = [msg].concat(warn).join(' '); }
     exportBtn.disabled = true; show('Starting…');
-    Heightmap.export(state, show).then(function () { show('Done. Files downloaded.'); })
+    Heightmap.export(state, show).then(function () { show('Done. Zip downloaded.'); })
       .catch(function (e) { show('Export failed: ' + e.message); })
       .then(refreshReadout);
   });
