@@ -23,6 +23,7 @@ const NOTE = 'Prototyping only: Esri imagery may not ship in a game you sell.';
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true })).newPage();
   await page.route('**/tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: blank }));
+  await page.route(/overpass/, (r) => r.fulfill({ contentType: 'application/json', body: '{"elements":[]}' })); // Overpass is unreachable from the sandbox
   let satHits = [];
   await page.route('**/server.arcgisonline.com/**', (r) => { satHits.push(r.request().url()); r.fulfill({ contentType: 'image/png', body: checker }); });
   let files = {};

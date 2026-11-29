@@ -1,0 +1,12 @@
+command: node tests/colour.test.js louise
+exit code: 0
+--- stdout ---
+Colour time: 13658 ms (1025 px, 8 scenes, 0 unfilled px) | FAILED.txt: These sources failed; the rest of the export is complete.
+OpenStreetMap masks: overpass-api.de: Failed to fetch; overpass.private.coffee: Failed to fetch
+lake level from heightmap (largest flat area): 1734 m
+lake centroid from colour (x,y,px): 252.4,690.1,127332.0 | from heightmap: 266.6,668.8,105751.0 | offset 2.50% of image
+share of heightmap lake that is lake in colour.jpg: 95.7%
+colour.test.js louise: passed
+
+--- stderr ---
+
