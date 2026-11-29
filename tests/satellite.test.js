@@ -26,7 +26,7 @@ const NOTE = 'Prototyping only: Esri imagery may not ship in a game you sell.';
   let satHits = [];
   await page.route('**/server.arcgisonline.com/**', (r) => { satHits.push(r.request().url()); r.fulfill({ contentType: 'image/png', body: checker }); });
   let files = {};
-  page.on('download', async (d) => { const b = fs.readFileSync(await d.path()), n = d.suggestedFilename(); if (n.endsWith('.zip')) { files.zipName = n; Object.assign(files, readZip(b)); } else files[n] = b; });
+  page.on('download', async (d) => { const b = fs.readFileSync(await d.path()), n = d.suggestedFilename(); if (n.endsWith('.zip')) { const z = readZip(b); files.zipName = n; files.zipEntries = Object.keys(z); Object.assign(files, z); } else files[n] = b; });
   await page.goto('file://' + path.join(root, 'index.html'));
 
   async function run(tick) {
@@ -45,6 +45,8 @@ const NOTE = 'Prototyping only: Esri imagery may not ship in a game you sell.';
 
   await run(true);
   assert(files['satellite.jpg'], 'satellite.jpg downloaded: ' + (await page.locator('#status').textContent()));
+  assert(files.zipEntries && !files.zipEntries.includes('satellite.jpg'), 'Esri satellite.jpg must never be inside the zip: ' + files.zipEntries);
+  console.log('zip holds no Esri file:', files.zipEntries.join(','));
   assert(/tile\/\d+\/\d+\/\d+$/.test(satHits[0]), 'url shape ' + satHits[0]);
   const dim = await page.evaluate(async (b64) => { const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const bmp = await createImageBitmap(new Blob([bin], { type: 'image/jpeg' })); return [bmp.width, bmp.height]; }, files['satellite.jpg'].toString('base64'));
   assert.deepStrictEqual(dim, [513, 513]);
