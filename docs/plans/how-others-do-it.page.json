@@ -1,0 +1,120 @@
+{
+ "title": "How other real-world terrain projects handle data licences",
+ "eyebrow": "Research · nothing built yet",
+ "pageType": "proposal",
+ "approval": "Design approved: next route",
+ "short": {
+  "lead": "Other projects use four routes: open data, streaming sharp imagery live under an official licence, buying a licence, or real shape plus generated detail; I need you to pick which we add next.",
+  "hint": "Tap a route to see it.",
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "layers",
+    "Overview",
+    "Four routes",
+    "",
+    "Nobody I found bakes Esri or Google imagery into a game without a licence. Each route trades sharpness, cost and being online.",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22190%22%20viewBox%3D%220%200%20320%20190%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22190%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Cg%20stroke%3D%22%2399a%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%22148%22%20height%3D%2282%22%20rx%3D%226%22%20fill%3D%22%23e6f2e6%22/%3E%3Crect%20x%3D%22164%22%20y%3D%228%22%20width%3D%22148%22%20height%3D%2282%22%20rx%3D%226%22%20fill%3D%22%23e3eafc%22/%3E%3Crect%20x%3D%228%22%20y%3D%2298%22%20width%3D%22148%22%20height%3D%2284%22%20rx%3D%226%22%20fill%3D%22%23fdf0e0%22/%3E%3Crect%20x%3D%22164%22%20y%3D%2298%22%20width%3D%22148%22%20height%3D%2284%22%20rx%3D%226%22%20fill%3D%22%23f2e6f2%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23223%22%20font-weight%3D%22bold%22%3E%3Ctext%20x%3D%2216%22%20y%3D%2226%22%3E1.%20Open%20data%20only%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%2226%22%3E2.%20Stream%2C%20don%27t%20bake%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%22116%22%3E3.%20License%20it%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%22116%22%3E4.%20Real%20shape%20%2B%20fake%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%22130%22%3E%20%20%20detail%3C/text%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23445%22%3E%3Ctext%20x%3D%2216%22%20y%3D%2244%22%3EHeightmapper%2C%20TerreSculptor%2C%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%2258%22%3Ethis%20tool%20today%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%2276%22%3EFree%3B%2030%20m%20outside%20lidar%3C/text%3E%0A%3Ctext%20x%3D%22172%22%20y%3D%2244%22%3EEsri%20ArcGIS%20Maps%20SDK%2C%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%2258%22%3ECesium%20%2B%20Google%203D%20Tiles%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%2276%22%3ESharp%3B%20online%20%2B%20fees%3C/text%3E%0A%3Ctext%20x%3D%2216%22%20y%3D%22134%22%3EFlight%20Simulator%3A%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%22148%22%3EMicrosoft%20owns%20Bing%20data%2C%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%22162%22%3EAI%20builds%203D%20from%20photos%3C/text%3E%3Ctext%20x%3D%2216%22%20y%3D%22176%22%3EBig-studio%20budgets%3C/text%3E%0A%3Ctext%20x%3D%22172%22%20y%3D%22148%22%3EWorld%20Machine%2C%20Gaea%3A%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%22162%22%3Eimport%2030%20m%20DEM%2C%20add%3C/text%3E%3Ctext%20x%3D%22172%22%20y%3D%22176%22%3Eerosion%20detail%3C/text%3E%3C/g%3E%3C/svg%3E",
+     "alt": "Four boxes: open data only; stream instead of baking with Esri or Cesium and Google; license it like Flight Simulator; import real shape and add generated detail with World Machine or Gaea",
+     "caption": "Our tool today is route 1."
+    }
+   ],
+   [
+    "globe",
+    "Route 2",
+    "Stream, don't bake",
+    "",
+    "Esri's own ArcGIS Maps SDK for Unity and Unreal puts Esri imagery and elevation inside a game legally: the game fetches it live with an ArcGIS account key, shows \"Powered by Esri\" and the data credits, and pays per use above a free amount. Cesium for Unreal and Unity does the same with Google's 3D city models; Google's terms forbid caching or offline use.",
+    "Nothing from you."
+   ],
+   [
+    "plane",
+    "Route 3",
+    "License it",
+    "",
+    "Microsoft Flight Simulator uses Microsoft's own Bing Maps imagery, and Blackshark.ai's AI turns the flat photos into 3D buildings and trees. That is the single-photo idea you asked about, done under a licence the owner holds.",
+    "Nothing from you."
+   ],
+   [
+    "mountain",
+    "Route 4",
+    "Real shape, generated detail",
+    "",
+    "Terrain tools such as World Machine and TerreSculptor import real 30 m elevation, then add erosion and rock detail procedurally. The large shape is real, and the fine detail is generated, so there is no licence question.",
+    "Nothing from you."
+   ],
+   [
+    "lock",
+    "Pick",
+    "You choose the next route",
+    "you",
+    "A line in the decisions log.",
+    "Pick one option, then send the approval line."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "chg",
+   "What we could add next",
+   "Depends on your pick.",
+   null,
+   "Route 1 work is already proposed (docs/plans/sharper-heights.html and docs/plans/shippable-texture.html). Routes 2 and 4 would be new.",
+   [
+    "Route 1 only.",
+    "One more route added.",
+    "More ways to get real places into your games."
+   ],
+   null
+  ]
+ ],
+ "choices": [
+  [
+   "first",
+   "Which route should we add after the current fixes?",
+   [
+    [
+     "A",
+     "Route 4: detail generator on top of real shape",
+     1,
+     "Adds believable erosion and rock detail to the exported heightmap inside our tool; free, offline, nothing to license, and fits your set-dressing workflow."
+    ],
+    [
+     "B",
+     "Route 2: a guide for Esri's ArcGIS Maps SDK in Unity and Unreal",
+     0,
+     "The legal way to get sharp Esri imagery and terrain in a sold game; needs an ArcGIS account, internet while playing, and usage fees above the free amount."
+    ],
+    [
+     "C",
+     "Stay on route 1 only",
+     0,
+     "Finish the open-data fixes first, decide on more later."
+    ]
+   ],
+   "A, because it gives you sharper-looking terrain everywhere with no fees, no internet and no licence risk."
+  ]
+ ],
+ "wrapup": {
+  "summary": "Research on how other projects get real-world terrain and imagery into games.",
+  "changing": "Nothing yet; this picks what we build after the current fixes.",
+  "blocking": "Your pick of route, plus your earlier pick on docs/plans/sharper-heights.html.",
+  "next": "After you pick, I write a proposal for that route.",
+  "todo": [
+   "Read the four routes.",
+   "Pick an option under Your choices.",
+   "Tap <b>Copy my reply</b> and send it."
+  ]
+ }
+}
