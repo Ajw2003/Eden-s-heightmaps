@@ -34,7 +34,7 @@
     "Checked",
     "Current colour and country photos",
     "",
-    "Lake Louise colour from 8 clear 2026 scenes; Utrecht with the Netherlands toggle has about 20 times more detail than Sentinel-2.",
+    "Lake Louise colour from 8 clear 2026 scenes; Utrecht with the Netherlands toggle has 20.8 times the detail of Sentinel-2 (measured as edge sharpness).",
     "Nothing from you.",
     {
      "src": "nl-on.jpg",
@@ -89,7 +89,7 @@
    "Sentinel-2 colour (#11)",
    "Cloud-free colour from up to 8 scenes in the last 12 months.",
    null,
-   "About 13 s for a 1025 box in the sandbox. One change from the plan: the alignment test measures overlap (95.7%), not centre distance (logged D2).",
+   "13.3 s for a 1025 box in the sandbox. One change from the plan: the alignment test measures overlap (95.7%), not centre distance (logged D2).",
    null,
    null
   ],
@@ -98,7 +98,7 @@
    "Country photos (#12)",
    "France, the Netherlands, Spain, Austria and the USA; Switzerland shown disabled.",
    null,
-   "Decision K1: outlines are rough rectangles, so a neighbouring country's toggle can appear; it adds nothing to the image.",
+   "Decision K1: outlines are rough rectangles. So a neighbouring country's toggle can appear, for example France near Bern. It adds nothing to the image, because empty tiles are skipped.",
    null,
    null
   ],
