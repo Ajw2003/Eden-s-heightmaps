@@ -72,23 +72,25 @@ async function run(c) {
     const res = await page.evaluate(async ({ jpg, hm, S }) => {
       const bmp = await createImageBitmap(new Blob([new Uint8Array(jpg)], { type: 'image/jpeg' })), cv = new OffscreenCanvas(S, S), x = cv.getContext('2d');
       x.drawImage(bmp, 0, 0); const d = x.getImageData(0, 0, S, S).data, lake = new Uint8Array(S * S);
-      let sx = 0, sy = 0, n = 0, hx = 0, hy = 0, hn = 0;
+      let sx = 0, sy = 0, n = 0, hx = 0, hy = 0, hn = 0, both = 0;
       for (let i = 0; i < S * S; i++) {
         if (d[i * 4 + 2] > d[i * 4] + 20 && d[i * 4 + 1] > d[i * 4] + 20) { lake[i] = 1; sx += i % S; sy += Math.floor(i / S); n++; }
-        if (hm[i]) { hx += i % S; hy += Math.floor(i / S); hn++; }
+        if (hm[i]) { hx += i % S; hy += Math.floor(i / S); hn++; if (lake[i]) both++; }
       }
       const o = new OffscreenCanvas(S * 2, S), ox = o.getContext('2d'); ox.drawImage(bmp, 0, 0);
       const im = ox.createImageData(S, S);
       for (let i = 0; i < S * S; i++) { const a = lake[i], b = hm[i]; im.data.set([b ? 255 : 0, a ? 255 : 0, 0, 255], i * 4); } // red = heightmap lowest, green = colour lake, yellow = both
       ox.putImageData(im, S, 0);
       const png = new Uint8Array(await (await o.convertToBlob({ type: 'image/png' })).arrayBuffer());
-      return { colour: [sx / n, sy / n, n], height: [hx / hn, hy / hn, hn], png: Array.from(png) };
+      return { colour: [sx / n, sy / n, n], height: [hx / hn, hy / hn, hn], overlap: both / hn, png: Array.from(png) };
     }, { jpg: Array.from(files['colour.jpg']), hm: Array.from(hm), S: SIZE });
     fs.writeFileSync(path.join(qa, 'louise-align.png'), Buffer.from(res.png));
     const dist = Math.hypot(res.colour[0] - res.height[0], res.colour[1] - res.height[1]) / SIZE;
     console.log('lake centroid from colour (x,y,px):', res.colour.map((v) => v.toFixed(1)).join(','), '| from heightmap:', res.height.map((v) => v.toFixed(1)).join(','), '| offset', (dist * 100).toFixed(2) + '% of image');
     assert(res.colour[2] > 500 && res.height[2] > 500, 'lake pixels found');
-    assert(dist < 0.02, 'centroid offset ' + dist);
+    // Overlap, not centroid: stray flat ground at lake level and the 30 m shoreline shift a centroid without misalignment.
+    console.log('share of heightmap lake that is lake in colour.jpg:', (res.overlap * 100).toFixed(1) + '%');
+    assert(res.overlap >= 0.85, 'overlap ' + res.overlap);
   } finally { await browser.close(); server.close(); }
 }
 

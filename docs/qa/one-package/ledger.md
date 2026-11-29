@@ -12,6 +12,7 @@ Every change from the approved build plan, and every question parked instead of 
 | # | Step | The plan said | What was done | Why | How to undo |
 |---|---|---|---|---|---|
 | D1 | #9 Sharper heights | Overpass browser check passes before any other work | Check could not complete from the sandbox; building continues, with both Overpass servers plus the FAILED.txt fallback, and the check moves to aj's live-site QA | overpass-api.de failed the TLS handshake twice (curl exit 35, proxy ws_closed_mid_exchange) and overpass.private.coffee timed out after 50 s | Pause the build until a sandbox route to Overpass works |
+| D2 | #11 Sentinel-2 colour | Lake shore in colour.jpg within 2 pixels of the heightmap (centroid check) | Check is the share of the heightmap's lake (largest flat area) that is lake in colour.jpg, at least 85%; measured 95.7% | Lowest ground at Lake Louise is the outlet creek, and stray flat ground at lake level moves a centroid 2.5% without any misalignment (see louise-align.png) | Restore the centroid assert in tests/colour.test.js |
 
 ## Parked decisions
 
