@@ -20,7 +20,7 @@ function png() { // 1x1 solid-colour PNG
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, acceptDownloads: true });
   const page = await ctx.newPage();
   await page.route('**/tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: png() }));
-  await page.route(/overpass/, (r) => r.abort()); // OSM masks are tested in osm.test.js; Overpass is unreachable from the sandbox and would stall this run
+  await page.route(/overpass/, (r) => r.fulfill({ contentType: 'application/json', body: '{"elements":[]}' })); // Overpass is unreachable from the sandbox; an empty answer keeps the screenshot showing a normal finished export
   let zipFiles = null;
   page.on('download', async (d) => { if (d.suggestedFilename().endsWith('.zip')) zipFiles = readZip(require('fs').readFileSync(await d.path())); });
   await page.goto('file://' + path.join(root, 'index.html'));
