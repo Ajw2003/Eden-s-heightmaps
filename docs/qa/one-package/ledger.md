@@ -6,6 +6,7 @@ Every change from the approved build plan, and every question parked instead of 
 
 | # | Step | Choice made | Assumption | Why | How to undo |
 |---|---|---|---|---|---|
+| K1 | #12 Country photos | Country outlines are rough rectangles, so a neighbouring country's toggle can appear (France shows for a box near Bern) | A tile with no data is skipped, so a wrong toggle adds nothing to the image | Real borders would add a large outline file; the empty-tile check already keeps the image correct | Replace bbox with simplified border polygons in the COUNTRIES table |
 
 ## Deviations
 

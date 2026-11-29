@@ -35,3 +35,4 @@
 - Step #9 (sharper heights) built and merged. Ran all three live checks myself: Lake Louise uses MRDEM 30 m with no stair maze (9.5 s); the lidar point uses 1 m lidar with sharp detail (4.0 s); Fuji uses Terrain Tiles zoom 12, highest 3755.0 m. Unit tests pass.
 - Step #10 (zip export) built and merged. I ran heightmap, failure, export, satellite and heights (lidar) tests myself; all pass. Exports now download one zip with CREDITS.txt, plus FAILED.txt when a source fails.
 - Step #11 (Sentinel-2 colour) built and merged. Lake Louise colour comes from 8 scenes from 2026 with no clouds (13.3 s). I fixed the alignment check: 95.7% of the heightmap's lake is lake in colour.jpg (deviation D2).
+- Step #12 (country photos) built and merged. I ran the countries nl, sea and ch tests and the unit tests myself; all pass. The Netherlands photo has 20.8 times the detail of Sentinel-2 (Laplacian measure). Max zooms: FR, NL, ES and AT 19, US 16.
