@@ -34,7 +34,7 @@ The status is built and awaiting aj's QA: the map page (#2), height export (#3),
 - Text matching `lat, lng` within the valid ranges skips the request and calls `setView` directly.
 - The search only moves the map. `state` and the export are untouched.
 
-## One-package export (planned, issue #8)
+## One-package export (planned, issue #8; heights built in #9)
 - **Heights (#9):** Canada's HRDEM 1 m, then 2 m, then MRDEM-30, read as cloud-optimised GeoTIFFs from `canelevation-dem` (browser permission and range reads checked), converted from EPSG:3979. Elsewhere, Terrarium tiles at the zoom closest to 30 m per pixel, resampled bicubically. The finer zoom 15 tiles carry 1 m stair steps (measured at Lake Louise).
 - **Zip (#10):** a stored-zip writer; `CREDITS.txt` lists the sources used; `FAILED.txt` lists any that failed.
 - **Colour (#11):** Earth Search STAC, `sentinel-2-l2a`, at most 8 scenes from the last 12 months; per-pixel median after the SCL cloud mask; capped at 8192 pixels.
