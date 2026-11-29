@@ -1,0 +1,8 @@
+command: node tests/osm.test.js louise
+exit code: 0
+--- stdout ---
+colour.jpg lake pixels 127332 | covered by water.png 97.6%
+osm.test.js louise: passed
+
+--- stderr ---
+

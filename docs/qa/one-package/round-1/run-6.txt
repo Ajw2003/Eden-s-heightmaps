@@ -1,0 +1,8 @@
+command: node tests/osm.test.js down
+exit code: 0
+--- stdout ---
+FAILED.txt: OpenStreetMap masks: overpass-api.de: HTTP 503; overpass.private.coffee: HTTP 503
+osm.test.js down: passed
+
+--- stderr ---
+

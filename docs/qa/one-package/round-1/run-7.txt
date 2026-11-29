@@ -1,0 +1,8 @@
+command: node tests/heights.test.js lidar
+exit code: 0
+--- stdout ---
+Lowest point: 794.0 m; Highest point: 1028.0 m; Height source: 1 m lidar (NRCan HRDEM); Contains information licensed under the Open Government Licence – Canada (19534 ms after click)
+heights.test.js lidar: passed
+
+--- stderr ---
+
