@@ -1,3 +1,4 @@
+- 2026-11-29 #12: per-country government aerial photo toggles (France, Netherlands, Spain, Austria, USA; Switzerland disabled) composited over the Sentinel-2 colour, with credits and a Colour source line.
 - 2026-11-29 #11: cloud-free Sentinel-2 colour.jpg in the zip (up to 8 scenes over 12 months, SCL cloud mask, per-pixel median, UTM projection); credit line added.
 - 2026-11-29 #10: one zip per export (`makeZip`, stored) with `CREDITS.txt` and, only on failure, `FAILED.txt`; size estimate in the status line; satellite.jpg stays separate.
 

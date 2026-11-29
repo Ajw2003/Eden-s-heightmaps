@@ -74,6 +74,19 @@ The screenshots show a plain map background because the sandbox that captured th
 - Place search: Photon by Komoot, using OpenStreetMap data.
 - The map display uses Leaflet, under the BSD-2 licence. The licence text is in `vendor/leaflet/LICENSE`.
 
+## Supported countries
+
+Under the size picker, "Sharper aerial photo" offers a checkbox for each country your box touches (all on by default). A checked country's aerial photo replaces the satellite colour wherever it has data.
+
+| Country | Source | Licence | Credit |
+|---|---|---|---|
+| France | IGN BD ORTHO | Licence Ouverte 2.0 | IGN BD ORTHO, Licence Ouverte 2.0 |
+| Netherlands | PDOK Luchtfoto | CC BY 4.0 | Beeldmateriaal.nl, CC BY 4.0 |
+| Spain | PNOA (IGN) | CC BY 4.0 | PNOA CC-BY 4.0 scne.es |
+| Austria | basemap.at | CC BY 4.0 | Datenquelle: basemap.at |
+| USA | USGS National Map (NAIP) | Public domain | USDA NAIP / USGS The National Map |
+| Switzerland | swisstopo | Not confirmed (disabled) | |
+
 ## Limits
 
 - The elevation data is about 30 metres per pixel. Choosing a size finer than that gives a smoother terrain, not a more detailed one, and the tool warns you.
@@ -89,6 +102,7 @@ node tests/heightmap.test.js
 node tests/map-page.test.js
 node tests/export.test.js
 node tests/satellite.test.js
+node tests/countries.test.js nl   # also sea, ch
 ```
 
 A passing run ends with a line saying everything passed, for example `PASS` or `export.test.js: all passed`, and no error text. There is also `node tests/readme-screenshots.js`, which retakes the three screenshots above from the live page and fails if the page no longer has the controls this guide names. It needs internet for the elevation data.

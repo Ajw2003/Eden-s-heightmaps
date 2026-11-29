@@ -1,5 +1,15 @@
 // Heightmap export: fetch Terrarium tiles, stitch, resample, write files. Classic script, works from file://.
 (function () {
+  // Government aerial photo sources. bbox is [west,south,east,north], rough. maxZoom verified 2026-11-29 by requesting one tile over land (FR z20 and US z17 gave 404; NL, ES, AT also answered at z20 but are held at 19).
+  var COUNTRIES = [
+    { id: 'fr', name: 'France', bbox: [-5.2, 41.3, 9.6, 51.2], url: 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}', maxZoom: 19, licence: 'Licence Ouverte 2.0', credit: 'IGN BD ORTHO, Licence Ouverte 2.0', enabled: true },
+    { id: 'nl', name: 'Netherlands', bbox: [3.3, 50.7, 7.3, 53.6], url: 'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg', maxZoom: 19, licence: 'CC BY 4.0', credit: 'Beeldmateriaal.nl, CC BY 4.0', enabled: true },
+    { id: 'es', name: 'Spain', bbox: [-9.4, 35.9, 4.4, 43.9], url: 'https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}', maxZoom: 19, licence: 'CC BY 4.0', credit: 'PNOA CC-BY 4.0 scne.es', enabled: true },
+    { id: 'at', name: 'Austria', bbox: [9.5, 46.3, 17.2, 49.1], url: 'https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg', maxZoom: 19, licence: 'CC BY 4.0', credit: 'Datenquelle: basemap.at', enabled: true },
+    { id: 'us', name: 'USA', bbox: [-125, 24, -66.9, 49.5], url: 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}', maxZoom: 16, licence: 'Public domain', credit: 'USDA NAIP / USGS The National Map', enabled: true },
+    { id: 'ch', name: 'Switzerland', bbox: [5.9, 45.8, 10.5, 47.9], url: '', maxZoom: 18, licence: 'Not confirmed', credit: 'swisstopo', enabled: false, reason: 'Licence not yet confirmed (swisstopo terms unreachable when checked)' }
+  ];
+  function countriesFor(b) { return COUNTRIES.filter(function (c) { return c.bbox[0] < b.east && c.bbox[2] > b.west && c.bbox[1] < b.north && c.bbox[3] > b.south; }); }
   var TILE_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
   var SATELLITE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   var SATELLITE_MAX_ZOOM = 18, SATELLITE_MAX_SIZE = 4096;
@@ -223,9 +233,8 @@
       'Lowest point: ' + f(o.lowest) + ' m',
       'Highest point: ' + f(o.highest) + ' m',
       'Box side: ' + f(side) + ' m',
-      'Height source: ' + (o.heightSource || 'Terrain Tiles zoom ' + o.zoom),
-      ''
-    ];
+      'Height source: ' + (o.heightSource || 'Terrain Tiles zoom ' + o.zoom)
+    ].concat(o.colourSource ? ['Colour source: ' + o.colourSource] : [], ['']);
     if (o.engine === 'unity') {
       L.push('Unity Terrain settings',
         '  Heightmap Resolution: ' + o.size,
@@ -438,7 +447,59 @@
     ctx.addCredit('Contains modified Copernicus Sentinel data ' + (years[0] === years[years.length - 1] ? years[0] : years[0] + '\u2013' + years[years.length - 1]));
     var ms = Date.now() - t0;
     console.log('Colour time: ' + ms + ' ms (' + out + ' px, ' + N + ' scenes, ' + empty + ' unfilled px)');
-    return { jpg: new Uint8Array(await (await cv.convertToBlob({ type: 'image/jpeg', quality: 0.9 })).arrayBuffer()), ms: ms };
+    return { cv: cv, ms: ms };
+  }
+
+  // Government tile mosaic for one country over the box, scaled to out x out on the same grid as satelliteJpeg. Transparent where there is no data.
+  async function countryLayer(c, b, out, onProgress) {
+    var pz = pickZoom(b, out, c.maxZoom), z = pz.zoom, rg = tileRange(b, z);
+    var cv = new OffscreenCanvas((rg.x1 - rg.x0 + 1) * 256, (rg.y1 - rg.y0 + 1) * 256), ctx = cv.getContext('2d');
+    var jobs = [], next = 0, done = 0, valid = 0, firstErr = '';
+    for (var ty = rg.y0; ty <= rg.y1; ty++) for (var tx = rg.x0; tx <= rg.x1; tx++) jobs.push([tx, ty]);
+    async function worker() {
+      while (next < jobs.length) {
+        var j = jobs[next++];
+        try {
+          var resp = await fetch(c.url.replace('{z}', z).replace('{y}', j[1]).replace('{x}', j[0]));
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          var bmp = await createImageBitmap(await resp.blob()), t = new OffscreenCanvas(256, 256), tc = t.getContext('2d', { willReadFrequently: true });
+          tc.drawImage(bmp, 0, 0, 256, 256);
+          var d = tc.getImageData(0, 0, 256, 256).data, uni = d[3] === 0 || d[0] <= 5 || d[0] >= 250; // uniform white/black/clear = no data
+          for (var k = 4; uni && k < d.length; k += 4) if (d[k] !== d[0] || d[k + 1] !== d[1] || d[k + 2] !== d[2] || d[k + 3] !== d[3]) uni = false;
+          if (!uni) { ctx.drawImage(bmp, (j[0] - rg.x0) * 256, (j[1] - rg.y0) * 256, 256, 256); valid++; }
+        } catch (e) { firstErr = firstErr || 'tile ' + z + '/' + j[0] + '/' + j[1] + ' ' + e.message; }
+        onProgress('Fetching ' + c.name + ' aerial tiles ' + (++done) + '/' + jobs.length);
+      }
+    }
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+    if (!valid) throw new Error(firstErr || 'no aerial photo data for this area');
+    var nw = lngLatToPixel(b.west, b.north, z), se = lngLatToPixel(b.east, b.south, z);
+    var o = new OffscreenCanvas(out, out), octx = o.getContext('2d', { willReadFrequently: true });
+    octx.imageSmoothingQuality = 'high';
+    octx.drawImage(cv, nw.x - rg.x0 * 256, nw.y - rg.y0 * 256, se.x - nw.x, se.y - nw.y, 0, 0, out, out);
+    return o;
+  }
+
+  // Composite the chosen countries over the Sentinel-2 canvas; first in table order wins. Returns the Colour source text.
+  async function addCountries(cv, ids, b, out, ctx, warnings, onProgress) {
+    var total = out * out, claimed = new Uint8Array(total), parts = [], base = cv.getContext('2d');
+    for (var i = 0; i < COUNTRIES.length; i++) {
+      var c = COUNTRIES[i];
+      if (!c.enabled || ids.indexOf(c.id) < 0) continue;
+      try {
+        var layer = await countryLayer(c, b, out, onProgress), lc = layer.getContext('2d'), img = lc.getImageData(0, 0, out, out), n = 0;
+        for (var p = 0; p < total; p++) {
+          var a = img.data[p * 4 + 3];
+          if (!a) continue;
+          if (claimed[p]) img.data[p * 4 + 3] = 0; else if (a > 127) { claimed[p] = 1; n++; }
+        }
+        lc.putImageData(img, 0, 0); base.drawImage(layer, 0, 0);
+        if (n) { ctx.addCredit(c.credit); parts.push({ name: c.name, n: n }); }
+        else ctx.addFailure(c.name + ' aerial photo', 'no pixels with data in this box');
+      } catch (e) { ctx.addFailure(c.name + ' aerial photo', e.message); warnings.push(c.name + ' aerial photo not used. ' + e.message); }
+    }
+    var used = parts.reduce(function (a, x) { return a + x.n; }, 0);
+    return ['Sentinel-2 ' + Math.round((total - used) / total * 100) + '%'].concat(parts.map(function (x) { return x.name + ' aerial photo ' + Math.round(x.n / total * 100) + '%'; })).join(', ');
   }
 
   function round3(v) { return (Math.round(v * 1000) / 1000).toFixed(3); }
@@ -529,11 +590,13 @@
       used.push({ label: 'Terrain Tiles zoom ' + zoom, n: left });
     }
     var heightSource = used.length === 1 ? used[0].label : used.map(function (u) { return u.label + ' ' + Math.round(u.n / heights.length * 100) + '%'; }).join(', ');
-    var n = normalise(heights), colourMs = 0;
+    var n = normalise(heights), colourMs = 0, colourSource = '';
     if (typeof GeoTIFF !== 'undefined') {
       try {
         var col = await colourJpeg(b, colourSide, ctx, warnings, function (m) { onProgress(m, warnings); });
-        ctx.addFile('colour.jpg', col.jpg); colourMs = col.ms;
+        if (state.countries && state.countries.length) colourSource = await addCountries(col.cv, state.countries, b, colourSide, ctx, warnings, function (m) { onProgress(m, warnings); });
+        else colourSource = 'Sentinel-2 100%';
+        ctx.addFile('colour.jpg', new Uint8Array(await (await col.cv.convertToBlob({ type: 'image/jpeg', quality: 0.9 })).arrayBuffer())); colourMs = col.ms;
       } catch (e) { ctx.addFailure('Sentinel-2 colour', e.message); warnings.push('colour.jpg not saved. ' + e.message); }
     }
     var satOut = Math.min(size, SATELLITE_MAX_SIZE), satJpg = null, satFailed = '';
@@ -552,7 +615,7 @@
       ctx.addFile('heightmap.png', await encodePng16(n.u16, size));
     }
     if (satFailed) ctx.addFailure('satellite', satFailed);
-    ctx.addFile('terrain-settings.txt', settingsText({ engine: state.engine, size: size, lowest: n.lowest, highest: n.highest, sideMetres: side, bounds: b, zoom: zoom === null ? 'none' : zoom, heightSource: heightSource, nrcan: nrcan, warnings: warnings, satellite: state.satellite ? satOut : 0 }));
+    ctx.addFile('terrain-settings.txt', settingsText({ engine: state.engine, size: size, lowest: n.lowest, highest: n.highest, sideMetres: side, bounds: b, zoom: zoom === null ? 'none' : zoom, heightSource: heightSource, colourSource: colourSource, nrcan: nrcan, warnings: warnings, satellite: state.satellite ? satOut : 0 }));
     try {
       if (typeof window !== 'undefined' && window.__failSource === 'preview') throw new Error('forced failure (test hook)');
       ctx.addFile('preview.png', await hillshadePng(heights, size, side / (size - 1)));
@@ -566,7 +629,7 @@
   }
 
   var Heightmap = {
-    TILE_URL: TILE_URL, SATELLITE_URL: SATELLITE_URL, MAX_ZOOM: MAX_ZOOM, MAX_TILES: MAX_TILES, DATA_RESOLUTION_M: DATA_RESOLUTION_M,
+    COUNTRIES: COUNTRIES, countriesFor: countriesFor, TILE_URL: TILE_URL, SATELLITE_URL: SATELLITE_URL, MAX_ZOOM: MAX_ZOOM, MAX_TILES: MAX_TILES, DATA_RESOLUTION_M: DATA_RESOLUTION_M,
     decodeTerrarium: decodeTerrarium, lngLatToPixel: lngLatToPixel, pickZoom: pickZoom, sampleGrid: sampleGrid, bicubic: bicubic, LCC: LCC, UTM: UTM, pickTerrariumZoom: pickTerrariumZoom,
     normalise: normalise, encodeRaw: encodeRaw, encodePng16: encodePng16, settingsText: settingsText, makeZip: makeZip, export: exportHeightmap
   };
