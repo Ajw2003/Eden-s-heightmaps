@@ -1,0 +1,189 @@
+{
+ "title": "One-package export: heights, colour and map data",
+ "eyebrow": "Proposal · nothing built yet",
+ "pageType": "proposal",
+ "approval": "Design approved: one package",
+ "short": {
+  "lead": "One Export button makes a single zip with the heightmap, a current colour image (sharp government photos where supported) and OpenStreetMap masks, all safe to ship with the included credits; I need you to answer the four questions below.",
+  "hint": "Tap a step to see it.",
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "bulb",
+    "Idea",
+    "Everything for one place, in one zip",
+    "",
+    "Heights, colour and map data, lined up on the same square box, ready to import.",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Crect%20x%3D%22190%22%20y%3D%2230%22%20width%3D%22120%22%20height%3D%22150%22%20rx%3D%228%22%20fill%3D%22%23fff%22%20stroke%3D%22%232a6fdb%22%20stroke-width%3D%222%22/%3E%3Ctext%20x%3D%22250%22%20y%3D%2222%22%20text-anchor%3D%22middle%22%20font-weight%3D%22bold%22%20fill%3D%22%23223%22%3Eplace.zip%3C/text%3E%0A%3Cg%20fill%3D%22%23223%22%3E%3Ctext%20x%3D%22200%22%20y%3D%2252%22%3Eheightmap%3C/text%3E%3Ctext%20x%3D%22200%22%20y%3D%2274%22%3Ecolour.jpg%3C/text%3E%3Ctext%20x%3D%22200%22%20y%3D%2296%22%3Emasks/forest.png%3C/text%3E%3Ctext%20x%3D%22200%22%20y%3D%22112%22%3Emasks/water.png%20...%3C/text%3E%3Ctext%20x%3D%22200%22%20y%3D%22134%22%3Eroads.png%2C%20rivers.png%3C/text%3E%3Ctext%20x%3D%22200%22%20y%3D%22156%22%3Eterrain-settings.txt%3C/text%3E%3Ctext%20x%3D%22200%22%20y%3D%22172%22%3ECREDITS.txt%3C/text%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23fff%22%20stroke%3D%22%2399a%22%3E%3Crect%20x%3D%2210%22%20y%3D%2230%22%20width%3D%22150%22%20height%3D%2234%22%20rx%3D%225%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2274%22%20width%3D%22150%22%20height%3D%2234%22%20rx%3D%225%22/%3E%3Crect%20x%3D%2210%22%20y%3D%22118%22%20width%3D%22150%22%20height%3D%2234%22%20rx%3D%225%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23223%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2246%22%20font-weight%3D%22bold%22%3EHeights%3C/text%3E%3Ctext%20x%3D%2218%22%20y%3D%2259%22%20fill%3D%22%23556%22%3Elidar%20or%20smooth%2030%20m%3C/text%3E%3Ctext%20x%3D%2218%22%20y%3D%2290%22%20font-weight%3D%22bold%22%3EColour%3C/text%3E%3Ctext%20x%3D%2218%22%20y%3D%22103%22%20fill%3D%22%23556%22%3Egovt%20photo%20or%20Sentinel-2%3C/text%3E%3Ctext%20x%3D%2218%22%20y%3D%22134%22%20font-weight%3D%22bold%22%3EMap%20data%3C/text%3E%3Ctext%20x%3D%2218%22%20y%3D%22147%22%20fill%3D%22%23556%22%3EOpenStreetMap%3C/text%3E%3C/g%3E%0A%3Cg%20stroke%3D%22%23334%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M160%2047h28M160%2091h28M160%20135h28%22/%3E%3C/g%3E%3C/svg%3E",
+     "alt": "Diagram: heights, colour and map data feed one zip file holding the heightmap, colour image, mask images, settings note and credits",
+     "caption": "CREDITS.txt lists every line your game's credits need."
+    }
+   ],
+   [
+    "image",
+    "Colour",
+    "Current imagery, sharpest where allowed",
+    "",
+    "Everywhere: a cloud-free colour image built from the last 12 months of Sentinel-2 photos, 10 m per pixel, free for sold games. In supported countries, a sharper government aerial photo instead.",
+    "Nothing from you."
+   ],
+   [
+    "flag",
+    "Countries",
+    "A toggle per supported country",
+    "",
+    "Checked from here: France, the Netherlands, Spain, Switzerland, Austria and the USA all let web pages download their aerial photos. Each toggle is switched on only after I confirm that country's licence allows sold games; any that does not is left out and named.",
+    "Nothing from you."
+   ],
+   [
+    "layers",
+    "Map data",
+    "OpenStreetMap masks",
+    "",
+    "Forest, grass and fields, water, bare rock, snow and ice, and built-up areas as paint masks; roads and rivers as line images for set dressing. Credit: \"© OpenStreetMap contributors\".",
+    "Nothing from you."
+   ],
+   [
+    "lock",
+    "Approve",
+    "You approve it",
+    "you",
+    "A line in the decisions log.",
+    "Pick an option per question, then send the approval line."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "chg",
+   "Export button",
+   "Downloads one zip instead of separate files.",
+   null,
+   "A small zip writer is added to heightmap.js; no library needed.",
+   [
+    "Separate files, Esri only for colour.",
+    "One zip with heights, colour, masks and credits.",
+    "Import one folder into Unity or Unreal."
+   ],
+   null
+  ],
+  [
+   "chg",
+   "Heights",
+   "Uses the sharper-heights plan, option A.",
+   null,
+   "Lidar where it exists (Canada now; more countries as found), Canada's 30 m MRDEM elsewhere in Canada, matched tiles with smooth curves everywhere else. This answers docs/plans/sharper-heights.html.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "Esri tick box",
+   "Stays, still marked prototype-only, never inside the zip.",
+   null,
+   "Kept as you asked; it downloads separately with its warning.",
+   null,
+   null
+  ]
+ ],
+ "choices": [
+  [
+   "first",
+   "Which colour is the default where no government photo exists?",
+   [
+    [
+     "A",
+     "Sentinel-2 cloud-free image from the last 12 months",
+     1,
+     "Current and free for sold games; 10 m per pixel."
+    ],
+    [
+     "B",
+     "Sentinel-2 single clearest day",
+     0,
+     "Simpler, but one day can have snow, haze or shadows."
+    ]
+   ],
+   "A, because combining many days removes clouds and gives even colour."
+  ],
+  [
+   "second",
+   "How do the country toggles behave?",
+   [
+    [
+     "A",
+     "Shown for countries your box touches, switched on by default",
+     1,
+     "You only see toggles that matter; turn one off to fall back to Sentinel-2."
+    ],
+    [
+     "B",
+     "Always show the full country list",
+     0,
+     "Clear overview, but most toggles do nothing for a given box."
+    ]
+   ],
+   "A, because it keeps the panel short on your phone."
+  ],
+  [
+   "third",
+   "Which OpenStreetMap layers go in?",
+   [
+    [
+     "A",
+     "Six land masks plus road and river lines",
+     1,
+     "Forest, grass and fields, water, bare rock, snow and ice, built-up; roads and rivers drawn as lines."
+    ],
+    [
+     "B",
+     "Land masks only",
+     0,
+     "Smaller zip; no roads or rivers."
+    ]
+   ],
+   "A, because roads and rivers are what you set-dress along."
+  ],
+  [
+   "fourth",
+   "What happens if a source fails during export?",
+   [
+    [
+     "A",
+     "Export the rest and list what failed in the zip",
+     1,
+     "You still get a usable package and know what is missing."
+    ],
+    [
+     "B",
+     "Stop the whole export",
+     0,
+     "All-or-nothing; one slow server blocks everything."
+    ]
+   ],
+   "A, because one government server being down should not cost you the heights."
+  ]
+ ],
+ "wrapup": {
+  "summary": "A single zip export with heights, current colour, OpenStreetMap masks and credits.",
+  "changing": "The export button, the colour source, new masks, and the heights fix.",
+  "blocking": "Your four picks.",
+  "next": "After you approve, I write the build plan, starting with each country's licence check.",
+  "todo": [
+   "Read the suggestion.",
+   "Pick an option under Your choices.",
+   "Tap <b>Copy my reply</b> and send it."
+  ]
+ }
+}
