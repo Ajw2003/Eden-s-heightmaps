@@ -8,6 +8,11 @@
   var MAX_ZOOM = 15;          // finest zoom the data has
   var MAX_TILES = 256;        // most tiles one export may fetch
   var DATA_RESOLUTION_M = 30; // source data resolution
+  var TARGET_MPP = 30, MIN_MPP = 22; // Terrarium zoom: ground metres per pixel closest to TARGET_MPP, never below MIN_MPP (finer zooms carry 1 m stair steps)
+  var CAN_BASE = 'https://canelevation-dem.s3.ca-central-1.amazonaws.com';
+  var CAN_INDEX_URL = 'data/canelevation-index.json';
+  var CAN_BOX = { south: 41.6, north: 83.2, west: -141.1, east: -52.6 }; // MRDEM-30 coverage test
+  var NRCAN_CREDIT = 'Contains information licensed under the Open Government Licence \u2013 Canada';
   var M_PER_DEG = 111320;     // same spherical approximation as index.html
   var CREDITS = 'Elevation data: Terrain Tiles on AWS (Mapzen/Tilezen), including SRTM (NASA), GMTED2010 and 3DEP (USGS), ETOPO1 (NOAA), EU-DEM (Copernicus) and others. Full list: https://github.com/tilezen/joerd/blob/master/docs/attribution.md';
 
@@ -44,25 +49,61 @@
     return { zoom: z, steppedDown: steppedDown };
   }
 
-  // grid pixel (i,j) is the Mercator pixel (originPx+i, originPy+j); its value sits at the pixel centre.
+  // Terrarium zoom whose ground metres per pixel at the box latitude is closest to TARGET_MPP but not below MIN_MPP.
+  function pickTerrariumZoom(bounds) {
+    var cos = Math.cos((bounds.north + bounds.south) / 2 * Math.PI / 180), z = 0, best = 0;
+    for (; z <= MAX_ZOOM; z++) { var m = 156543.03392 * cos / Math.pow(2, z); if (m >= MIN_MPP && Math.abs(m - TARGET_MPP) < Math.abs(156543.03392 * cos / Math.pow(2, best) - TARGET_MPP)) best = z; }
+    var steppedDown = false;
+    while (best > 0 && tileCount(bounds, best) > MAX_TILES) { best--; steppedDown = true; }
+    return { zoom: best, steppedDown: steppedDown };
+  }
+
+  // Catmull-Rom through p1..p2 at t in [0,1]; NaN in any input gives NaN.
+  function cubic(p0, p1, p2, p3, t) { return p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0))); }
+  // Bicubic value at fractional grid position (gx,gy); neighbours past the edge repeat the edge cell.
+  function bicubic(grid, w, h, gx, gy) {
+    var x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0, col = [0, 0, 0, 0];
+    for (var j = 0; j < 4; j++) {
+      var row = Math.min(h - 1, Math.max(0, y0 - 1 + j)) * w, v = [0, 0, 0, 0];
+      for (var i = 0; i < 4; i++) v[i] = grid[row + Math.min(w - 1, Math.max(0, x0 - 1 + i))];
+      col[j] = cubic(v[0], v[1], v[2], v[3], fx);
+    }
+    return cubic(col[0], col[1], col[2], col[3], fy);
+  }
+
+  // grid pixel (i,j) is the Mercator pixel (originPx+i, originPy+j); its value sits at the pixel centre. Bicubic.
   function sampleGrid(grid, gridW, gridH, originPx, originPy, bounds, zoom, size) {
     var nw = lngLatToPixel(bounds.west, bounds.north, zoom), se = lngLatToPixel(bounds.east, bounds.south, zoom);
     var out = new Float32Array(size * size);
     for (var r = 0; r < size; r++) {
-      var gy = nw.y + (se.y - nw.y) * r / (size - 1) - originPy - 0.5;
-      gy = Math.min(gridH - 1, Math.max(0, gy));
-      var y0 = Math.floor(gy), y1 = Math.min(gridH - 1, y0 + 1), fy = gy - y0;
+      var gy = Math.min(gridH - 1, Math.max(0, nw.y + (se.y - nw.y) * r / (size - 1) - originPy - 0.5));
       for (var c = 0; c < size; c++) {
-        var gx = nw.x + (se.x - nw.x) * c / (size - 1) - originPx - 0.5;
-        gx = Math.min(gridW - 1, Math.max(0, gx));
-        var x0 = Math.floor(gx), x1 = Math.min(gridW - 1, x0 + 1), fx = gx - x0;
-        var top = grid[y0 * gridW + x0] * (1 - fx) + grid[y0 * gridW + x1] * fx;
-        var bot = grid[y1 * gridW + x0] * (1 - fx) + grid[y1 * gridW + x1] * fx;
-        out[r * size + c] = top * (1 - fy) + bot * fy;
+        var gx = Math.min(gridW - 1, Math.max(0, nw.x + (se.x - nw.x) * c / (size - 1) - originPx - 0.5));
+        out[r * size + c] = bicubic(grid, gridW, gridH, gx, gy);
       }
     }
     return out;
   }
+
+  // EPSG:3979 (NAD83(CSRS) / Canada Atlas Lambert): LCC 2SP on GRS80, lat1 49, lat2 77, lat0 49, lon0 -95.
+  var LCC = (function () {
+    var a = 6378137, f = 1 / 298.257222101, e = Math.sqrt(2 * f - f * f), D = Math.PI / 180, lon0 = -95 * D;
+    function m(p) { return Math.cos(p) / Math.sqrt(1 - e * e * Math.sin(p) * Math.sin(p)); }
+    function t(p) { return Math.tan(Math.PI / 4 - p / 2) / Math.pow((1 - e * Math.sin(p)) / (1 + e * Math.sin(p)), e / 2); }
+    var n = (Math.log(m(49 * D)) - Math.log(m(77 * D))) / (Math.log(t(49 * D)) - Math.log(t(77 * D)));
+    var F = m(49 * D) / (n * Math.pow(t(49 * D), n)), rho0 = a * F * Math.pow(t(49 * D), n);
+    return {
+      forward: function (lon, lat) {
+        var rho = a * F * Math.pow(t(lat * D), n), th = n * (lon * D - lon0);
+        return { x: rho * Math.sin(th), y: rho0 - rho * Math.cos(th) };
+      },
+      inverse: function (x, y) {
+        var rho = Math.sqrt(x * x + (rho0 - y) * (rho0 - y)), tt = Math.pow(rho / (a * F), 1 / n), p = Math.PI / 2 - 2 * Math.atan(tt);
+        for (var i = 0; i < 8; i++) p = Math.PI / 2 - 2 * Math.atan(tt * Math.pow((1 - e * Math.sin(p)) / (1 + e * Math.sin(p)), e / 2));
+        return { lon: (Math.atan2(x, rho0 - y) / n + lon0) / D, lat: p / D };
+      }
+    };
+  })();
 
   function normalise(heights) {
     var lo = Infinity, hi = -Infinity, i;
@@ -130,6 +171,7 @@
       'Lowest point: ' + f(o.lowest) + ' m',
       'Highest point: ' + f(o.highest) + ' m',
       'Box side: ' + f(side) + ' m',
+      'Height source: ' + (o.heightSource || 'Terrain Tiles zoom ' + o.zoom),
       ''
     ];
     if (o.engine === 'unity') {
@@ -148,6 +190,7 @@
     L.push('');
     if (o.warnings && o.warnings.length) { L.push('Warnings'); o.warnings.forEach(function (w) { L.push('  ' + w); }); L.push(''); }
     if (o.satellite) L.push('Satellite texture', '  satellite.jpg, ' + o.satellite + ' x ' + o.satellite + ' pixels, same box, north up', '  ' + PROTOTYPE_NOTE, '  ' + SATELLITE_CREDIT, '');
+    if (o.nrcan) L.push(NRCAN_CREDIT, '');
     L.push(CREDITS, '');
     return L.join('\n');
   }
@@ -205,7 +248,7 @@
   }
 
   async function hillshadePng(heights, size, cell) {
-    var step = Math.max(1, Math.ceil(size / 1024)), n = Math.floor((size - 1) / step) + 1, ex = 2; // x2 vertical exaggeration so low relief still reads
+    var step = Math.max(1, Math.ceil(size / 4096)), n = Math.floor((size - 1) / step) + 1, ex = 2; // x2 vertical exaggeration so low relief still reads
     var cv = new OffscreenCanvas(n, n), ctx = cv.getContext('2d'), img = ctx.createImageData(n, n);
     var az = 315 * Math.PI / 180, alt = 45 * Math.PI / 180; // light from north-west
     var lx = Math.sin(az) * Math.cos(alt), ly = Math.cos(az) * Math.cos(alt), lz = Math.sin(alt); // x east, y north
@@ -221,30 +264,115 @@
     return new Uint8Array(await (await cv.convertToBlob({ type: 'image/png' })).arrayBuffer());
   }
 
+  var canIndex = null;
+  async function loadCanIndex() {
+    if (!canIndex) {
+      var r = await fetch(CAN_INDEX_URL);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      canIndex = await r.json();
+    }
+    return canIndex;
+  }
+  function inBox(b, lon, lat) { return lon >= b.west && lon <= b.east && lat >= b.south && lat <= b.north; }
+  function overlaps(t, b) { return t.west < b.east && t.east > b.west && t.south < b.north && t.north > b.south; }
+
+  // Open a Cloud Optimized GeoTIFF, pick the overview closest to but not coarser than mpp, read the window around the box.
+  async function readCog(url, mpp, ext) {
+    var tiff = await GeoTIFF.fromUrl(url), first = await tiff.getImage(0), n = await tiff.getImageCount();
+    var o = first.getOrigin(), res = first.getResolution(), best = first, bestRes = Math.abs(res[0]);
+    for (var i = 1; i < n; i++) {
+      var img = await tiff.getImage(i), r = Math.abs(res[0]) * first.getWidth() / img.getWidth();
+      if (r <= mpp && r > bestRes) { best = img; bestRes = r; }
+    }
+    var rx = bestRes, ry = -bestRes * Math.abs(res[1]) / Math.abs(res[0]), W = best.getWidth(), H = best.getHeight();
+    var x0 = Math.max(0, Math.floor((ext.minX - o[0]) / rx) - 3), x1 = Math.min(W, Math.ceil((ext.maxX - o[0]) / rx) + 3);
+    var y0 = Math.max(0, Math.floor((ext.maxY - o[1]) / ry) - 3), y1 = Math.min(H, Math.ceil((ext.minY - o[1]) / ry) + 3);
+    if (x1 <= x0 || y1 <= y0) return null;
+    var data = (await best.readRasters({ window: [x0, y0, x1, y1], samples: [0] }))[0], nd = best.getGDALNoData(), g = new Float32Array(data.length);
+    for (var k = 0; k < g.length; k++) g[k] = (data[k] === nd || !(data[k] > -500)) ? NaN : data[k];
+    return { grid: g, w: x1 - x0, h: y1 - y0, x0: x0, y0: y0, ox: o[0], oy: o[1], rx: rx, ry: ry };
+  }
+  function sampleCog(s, X, Y) {
+    var gx = (X - s.ox) / s.rx - s.x0 - 0.5, gy = (Y - s.oy) / s.ry - s.y0 - 0.5;
+    return gx < 0 || gy < 0 || gx > s.w - 1 || gy > s.h - 1 ? NaN : bicubic(s.grid, s.w, s.h, gx, gy);
+  }
+
   async function exportHeightmap(state, onProgress) {
     onProgress = onProgress || function () {};
-    var b = normBounds(state.bounds), size = state.size, side = sideMetres(b);
-    var pz = pickZoom(b, size), zoom = pz.zoom, warnings = [];
-    if (side / (size - 1) < DATA_RESOLUTION_M) warnings.push('This size is finer than the ~30 m source data; extra detail is smoothed, not real.');
-    if (pz.steppedDown) warnings.push('This box needs more than ' + MAX_TILES + ' tiles at full detail, so coarser data was used.');
-    var rg = tileRange(b, zoom), W = (rg.x1 - rg.x0 + 1) * 256, H = (rg.y1 - rg.y0 + 1) * 256;
-    var grid = new Float32Array(W * H), jobs = [], done = 0;
-    for (var ty = rg.y0; ty <= rg.y1; ty++) for (var tx = rg.x0; tx <= rg.x1; tx++) jobs.push([tx, ty]);
-    var N = jobs.length, next = 0;
-    onProgress('Fetching tiles 0/' + N, warnings);
-    async function worker() {
-      while (next < N) {
-        var j = jobs[next++], px = await fetchTile(zoom, j[0], j[1]);
-        for (var y = 0; y < 256; y++) for (var x = 0; x < 256; x++) {
-          var s = (y * 256 + x) * 4;
-          grid[((j[1] - rg.y0) * 256 + y) * W + (j[0] - rg.x0) * 256 + x] = decodeTerrarium(px[s], px[s + 1], px[s + 2]);
+    var b = normBounds(state.bounds), size = state.size, side = sideMetres(b), warnings = [], used = [], nrcan = false;
+    var mpp = side / (size - 1);
+    if (mpp < DATA_RESOLUTION_M) warnings.push('This size is finer than the ~30 m source data; extra detail is smoothed, not real.');
+    var heights = new Float32Array(size * size).fill(NaN), left = heights.length;
+    var cLon = (b.west + b.east) / 2, cLat = (b.north + b.south) / 2;
+
+    // Canada: 1 m lidar, 2 m lidar, then MRDEM 30 m; each fills pixels the earlier ones left empty.
+    if (typeof GeoTIFF !== 'undefined' && inBox(CAN_BOX, cLon, cLat)) {
+      var ext = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+      for (var u = 0; u <= 8; u++) for (var v = 0; v <= 8; v++) {
+        var q = LCC.forward(b.west + (b.east - b.west) * u / 8, b.south + (b.north - b.south) * v / 8);
+        ext.minX = Math.min(ext.minX, q.x); ext.maxX = Math.max(ext.maxX, q.x); ext.minY = Math.min(ext.minY, q.y); ext.maxY = Math.max(ext.maxY, q.y);
+      }
+      var nw = lngLatToPixel(b.west, b.north, 20), se = lngLatToPixel(b.east, b.south, 20);
+      var lats = new Float64Array(size), lons = new Float64Array(size);
+      for (var i = 0; i < size; i++) {
+        var py = nw.y + (se.y - nw.y) * i / (size - 1), px = nw.x + (se.x - nw.x) * i / (size - 1), sc = 256 * Math.pow(2, 20);
+        lats[i] = Math.atan(Math.sinh(Math.PI * (1 - 2 * py / sc))) * 180 / Math.PI; lons[i] = px / sc * 360 - 180;
+      }
+      var levels = [];
+      try {
+        var idx = await loadCanIndex();
+        if (idx['1m'].concat(idx['2m']).some(function (t) { return inBox(t, cLon, cLat); })) {
+          ['1m', '2m'].forEach(function (k) {
+            levels.push({ label: (k === '1m' ? '1 m' : '2 m') + ' lidar (NRCan HRDEM)', urls: idx[k].filter(function (t) { return overlaps(t, b); }).map(function (t) { return CAN_BASE + '/hrdem-mosaic-' + k + '/' + t.tile + '-mosaic-' + k + '-dtm.tif'; }) });
+          });
         }
-        onProgress('Fetching tiles ' + (++done) + '/' + N, warnings);
+      } catch (e) { warnings.push('Lidar index not loaded (' + e.message + '); lidar skipped.'); }
+      levels.push({ label: 'MRDEM 30 m (NRCan)', urls: [CAN_BASE + '/mrdem-30/mrdem-30-dtm.tif'] });
+      for (var li = 0; li < levels.length && left > 0; li++) {
+        var lv = levels[li], srcs = [];
+        if (!lv.urls.length) continue;
+        onProgress('Reading ' + lv.label + '…', warnings);
+        await Promise.all(lv.urls.map(async function (url) {
+          try { var s = await readCog(url, mpp, ext); if (s) srcs.push(s); }
+          catch (e) { warnings.push(lv.label + ' read failed (' + url.split('/').pop() + '): ' + e.message + '; using the next source.'); }
+        }));
+        var got = 0;
+        for (var r = 0; r < size && srcs.length; r++) for (var c = 0; c < size; c++) {
+          if (heights[r * size + c] === heights[r * size + c]) continue; // already set
+          var p = LCC.forward(lons[c], lats[r]);
+          for (var si = 0; si < srcs.length; si++) { var h = sampleCog(srcs[si], p.x, p.y); if (h === h) { heights[r * size + c] = h; got++; break; } }
+        }
+        if (got) { used.push({ label: lv.label, n: got }); left -= got; nrcan = true; }
       }
     }
-    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]); // first failure rejects with the tile name
-    onProgress('Resampling…', warnings);
-    var heights = sampleGrid(grid, W, H, rg.x0 * 256, rg.y0 * 256, b, zoom, size);
+
+    // Terrarium tiles for everything outside Canada or left empty.
+    var zoom = null;
+    if (left > 0) {
+      var pz = pickTerrariumZoom(b); zoom = pz.zoom;
+      if (pz.steppedDown) warnings.push('This box needs more than ' + MAX_TILES + ' tiles at full detail, so coarser data was used.');
+      var rg = tileRange(b, zoom), W = (rg.x1 - rg.x0 + 1) * 256, H = (rg.y1 - rg.y0 + 1) * 256;
+      var grid = new Float32Array(W * H), jobs = [], done = 0;
+      for (var ty = rg.y0; ty <= rg.y1; ty++) for (var tx = rg.x0; tx <= rg.x1; tx++) jobs.push([tx, ty]);
+      var N = jobs.length, next = 0;
+      onProgress('Fetching tiles 0/' + N, warnings);
+      var worker = async function () {
+        while (next < N) {
+          var j = jobs[next++], px = await fetchTile(zoom, j[0], j[1]);
+          for (var y = 0; y < 256; y++) for (var x = 0; x < 256; x++) {
+            var s = (y * 256 + x) * 4;
+            grid[((j[1] - rg.y0) * 256 + y) * W + (j[0] - rg.x0) * 256 + x] = decodeTerrarium(px[s], px[s + 1], px[s + 2]);
+          }
+          onProgress('Fetching tiles ' + (++done) + '/' + N, warnings);
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]); // first failure rejects with the tile name
+      onProgress('Resampling…', warnings);
+      var tt = sampleGrid(grid, W, H, rg.x0 * 256, rg.y0 * 256, b, zoom, size);
+      for (var m = 0; m < heights.length; m++) if (heights[m] !== heights[m]) heights[m] = tt[m];
+      used.push({ label: 'Terrain Tiles zoom ' + zoom, n: left });
+    }
+    var heightSource = used.length === 1 ? used[0].label : used.map(function (u) { return u.label + ' ' + Math.round(u.n / heights.length * 100) + '%'; }).join(', ');
     var n = normalise(heights);
     var satOut = Math.min(size, SATELLITE_MAX_SIZE), satJpg = null;
     if (state.satellite) {
@@ -259,7 +387,7 @@
     } else {
       download('heightmap.png', await encodePng16(n.u16, size), 'image/png');
     }
-    download('terrain-settings.txt', settingsText({ engine: state.engine, size: size, lowest: n.lowest, highest: n.highest, sideMetres: side, bounds: b, zoom: zoom, warnings: warnings, satellite: state.satellite ? satOut : 0 }), 'text/plain');
+    download('terrain-settings.txt', settingsText({ engine: state.engine, size: size, lowest: n.lowest, highest: n.highest, sideMetres: side, bounds: b, zoom: zoom === null ? 'none' : zoom, heightSource: heightSource, nrcan: nrcan, warnings: warnings, satellite: state.satellite ? satOut : 0 }), 'text/plain');
     download('preview.png', await hillshadePng(heights, size, side / (size - 1)), 'image/png');
     if (satJpg) download('satellite.jpg', satJpg, 'image/jpeg');
     return { warnings: warnings, lowest: n.lowest, highest: n.highest };
@@ -267,7 +395,7 @@
 
   var Heightmap = {
     TILE_URL: TILE_URL, SATELLITE_URL: SATELLITE_URL, MAX_ZOOM: MAX_ZOOM, MAX_TILES: MAX_TILES, DATA_RESOLUTION_M: DATA_RESOLUTION_M,
-    decodeTerrarium: decodeTerrarium, lngLatToPixel: lngLatToPixel, pickZoom: pickZoom, sampleGrid: sampleGrid,
+    decodeTerrarium: decodeTerrarium, lngLatToPixel: lngLatToPixel, pickZoom: pickZoom, sampleGrid: sampleGrid, bicubic: bicubic, LCC: LCC, pickTerrariumZoom: pickTerrariumZoom,
     normalise: normalise, encodeRaw: encodeRaw, encodePng16: encodePng16, settingsText: settingsText, export: exportHeightmap
   };
   if (typeof window !== 'undefined') window.Heightmap = Heightmap;

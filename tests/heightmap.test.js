@@ -20,6 +20,18 @@ const H = require('../heightmap.js');
   }
   assert(out[0] < out[size * size - 1], 'row 0 is north (smaller y)');
 
+  // LCC EPSG:3979 forward check and round trip
+  const f = H.LCC.forward(-116.2177, 51.4166);
+  assert(Math.abs(f.x + 1436281) < 1 && Math.abs(f.y - 509413) < 1, 'LCC forward ' + f.x + ',' + f.y);
+  const inv = H.LCC.inverse(f.x, f.y);
+  assert(Math.abs(inv.lon + 116.2177) < 1e-8 && Math.abs(inv.lat - 51.4166) < 1e-8, 'LCC inverse');
+  // bicubic reproduces a ramp exactly, and NaN poisons only its neighbourhood
+  const rg = new Float32Array(100).map((_, i) => 2 * (i % 10) + 7 * Math.floor(i / 10));
+  assert(Math.abs(H.bicubic(rg, 10, 10, 4.3, 5.6) - (2 * 4.3 + 7 * 5.6)) < 1e-4, 'bicubic ramp');
+  rg[0] = NaN; assert(isNaN(H.bicubic(rg, 10, 10, 1.5, 1.5)) && !isNaN(H.bicubic(rg, 10, 10, 6.5, 6.5)), 'bicubic NaN');
+  const tz = H.pickTerrariumZoom({ north: 35.4, south: 35.3, west: 138.7, east: 138.8 });
+  assert.strictEqual(tz.zoom, 12, 'Fuji terrarium zoom');
+
   const z0 = H.pickZoom({ north: 35.4, south: 35.3, west: 138.7, east: 138.8 }, 513);
   assert(z0.zoom >= 10 && z0.zoom <= 15 && !z0.steppedDown);
   assert(H.pickZoom({ north: 36, south: 34, west: 137, east: 139 }, 8129).steppedDown);
