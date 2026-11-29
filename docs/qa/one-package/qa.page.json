@@ -1,0 +1,150 @@
+{
+ "title": "QA: one-package export",
+ "eyebrow": "QA · steps for you to follow",
+ "pageType": "qa",
+ "short": {
+  "lead": "The one-package export is built and passed 7 of 7 acceptance checks; you check it on the live site, especially the OpenStreetMap masks, which this sandbox could never reach.",
+  "hint": "Tap a step to see what to do.",
+  "key": [
+   [
+    "Checked by me",
+    ""
+   ],
+   [
+    "Your test",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "flask",
+    "Checked",
+    "Sharper heights",
+    "",
+    "Lidar where it exists (1 m), MRDEM 30 m elsewhere in Canada, matched tiles elsewhere. Fuji's highest point: 3,755 m, against a real 3,776 m.",
+    "Nothing from you.",
+    {
+     "src": "lidar-preview-small.png",
+     "alt": "Shaded relief from 1 m lidar showing a winding river, gullies and field edges",
+     "caption": "1 m lidar at 54.73°N, 119.19°W."
+    }
+   ],
+   [
+    "flask",
+    "Checked",
+    "Current colour and country photos",
+    "",
+    "Lake Louise colour from 8 clear 2026 scenes; Utrecht with the Netherlands toggle has about 20 times more detail than Sentinel-2.",
+    "Nothing from you.",
+    {
+     "src": "nl-on.jpg",
+     "alt": "Sharp aerial photo of Utrecht's city centre showing roofs and canals",
+     "caption": "Netherlands government photo, Utrecht, 1 km box."
+    }
+   ],
+   [
+    "flask",
+    "Checked",
+    "Masks and failures",
+    "",
+    "Six masks with every pixel in exactly one; a failed source still gives a zip with FAILED.txt; the Esri file never goes in the zip.",
+    "Nothing from you.",
+    {
+     "src": "louise-masks-small.png",
+     "alt": "Contact sheet of the eight mask and line images for Lake Louise",
+     "caption": "Made from sample OpenStreetMap data, because the real server was unreachable here."
+    }
+   ],
+   [
+    "hand",
+    "Your test",
+    "Export a real place on the live site",
+    "you",
+    "Draw a box, export, open the zip, and check the masks and colour line up with the place.",
+    "Follow the steps in Wrap-up."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "new",
+   "Height sources (#9)",
+   "Canada lidar and MRDEM via geotiff.js; matched tiles with smooth curves elsewhere.",
+   null,
+   "Lake Louise now has no stair maze. It is soft, because 30 m is the best free data there.",
+   null,
+   null
+  ],
+  [
+   "new",
+   "Zip export (#10)",
+   "One download with CREDITS.txt and FAILED.txt.",
+   null,
+   "The Esri satellite option stays a separate download.",
+   null,
+   null
+  ],
+  [
+   "new",
+   "Sentinel-2 colour (#11)",
+   "Cloud-free colour from up to 8 scenes in the last 12 months.",
+   null,
+   "About 13 s for a 1025 box in the sandbox. One change from the plan: the alignment test measures overlap (95.7%), not centre distance (logged D2).",
+   null,
+   null
+  ],
+  [
+   "new",
+   "Country photos (#12)",
+   "France, the Netherlands, Spain, Austria and the USA; Switzerland shown disabled.",
+   null,
+   "Decision K1: outlines are rough rectangles, so a neighbouring country's toggle can appear; it adds nothing to the image.",
+   null,
+   null
+  ],
+  [
+   "new",
+   "OpenStreetMap masks (#13)",
+   "Six land masks plus road and river lines.",
+   null,
+   "Logged D1: the real OpenStreetMap server could not be tested from the sandbox; each server has a 75 s limit.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "README (#14)",
+   "Zip contents, Unity and Unreal steps, credits, supported countries.",
+   null,
+   "The engine steps are marked untested.",
+   null,
+   null
+  ]
+ ],
+ "qa": {
+  "feature": "one package",
+  "base": "origin/main",
+  "unverified": [
+   "Live OpenStreetMap download: overpass-api.de reset the connection and overpass.private.coffee timed out from this sandbox, so masks were tested with a hand-made sample.",
+   "France, Spain, Austria and the USA photos: each checked with one tile request, not a full export.",
+   "Switzerland's licence: swisstopo's site was unreachable, so its toggle stays off.",
+   "Unity and Unreal imports of the colour and masks: no engine here.",
+   "Exports at 8129 pixels: memory use was not measured."
+  ],
+  "files": {}
+ },
+ "wrapup": {
+  "summary": "A one-zip export with sharper heights, current colour, country photos and OpenStreetMap masks.",
+  "changing": "heightmap.js, index.html, vendor/geotiff/, data/, the tests and the README.",
+  "blocking": "Your live-site test, especially the OpenStreetMap masks.",
+  "next": "On a pass, a pull request is opened.",
+  "todo": [
+   "Open https://ajw2003.github.io/Eden-s-heightmaps/ and search Lake Louise. Expect the map to move there.",
+   "Draw a box over the lake and village, choose Unity 1025 and press Export. Expect one zip to download within about a minute.",
+   "Open the zip. Expect colour.jpg, the masks folder, roads.png, rivers.png, CREDITS.txt, and no FAILED.txt.",
+   "Check masks/water.png matches the lake in colour.jpg, and roads.png shows the lakeside road. If FAILED.txt exists, send me its text.",
+   "Try a box in the Netherlands or France. Expect a country toggle, switched on, and a much sharper colour.jpg.",
+   "Tap <b>Copy my reply</b> and send it, with anything that looked wrong."
+  ]
+ }
+}
