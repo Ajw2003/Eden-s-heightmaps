@@ -1,0 +1,158 @@
+{
+ "title": "Build plan: one-package export",
+ "eyebrow": "Build plan · nothing built yet",
+ "pageType": "build-plan",
+ "approval": "Build plan approved: one package",
+ "short": {
+  "lead": "The one-package export is built in six steps, each a GitHub issue, from sharper heights to a live acceptance run.",
+  "hint": "Tap a step to see it.",
+  "key": [
+   [
+    "We work on it",
+    ""
+   ],
+   [
+    "You act on it",
+    "you"
+   ]
+  ],
+  "items": [
+   [
+    "list",
+    "Step 1",
+    "Sharper heights (#9)",
+    "",
+    "Canada lidar and MRDEM; matched tiles with smooth curves elsewhere; full-size preview.",
+    "Nothing from you.",
+    {
+     "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%23f4f6fb%22/%3E%0A%3Cg%20fill%3D%22%23fff%22%20stroke%3D%22%2399a%22%3E%3Crect%20x%3D%2210%22%20y%3D%2212%22%20width%3D%22140%22%20height%3D%2236%22%20rx%3D%225%22/%3E%3Crect%20x%3D%22170%22%20y%3D%2212%22%20width%3D%22140%22%20height%3D%2236%22%20rx%3D%225%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2278%22%20width%3D%22140%22%20height%3D%2236%22%20rx%3D%225%22/%3E%3Crect%20x%3D%22170%22%20y%3D%2278%22%20width%3D%22140%22%20height%3D%2236%22%20rx%3D%225%22/%3E%3Crect%20x%3D%2210%22%20y%3D%22144%22%20width%3D%22140%22%20height%3D%2236%22%20rx%3D%225%22/%3E%3Crect%20x%3D%22170%22%20y%3D%22144%22%20width%3D%22140%22%20height%3D%2236%22%20rx%3D%225%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23223%22%20font-weight%3D%22bold%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2234%22%3E1.%20Sharper%20heights%20%239%3C/text%3E%3Ctext%20x%3D%22178%22%20y%3D%2234%22%3E2.%20Zip%20%2B%20credits%20%2310%3C/text%3E%3Ctext%20x%3D%2218%22%20y%3D%22100%22%3E3.%20Sentinel-2%20colour%20%2311%3C/text%3E%3Ctext%20x%3D%22178%22%20y%3D%22100%22%3E4.%20Country%20photos%20%2312%3C/text%3E%3Ctext%20x%3D%2218%22%20y%3D%22166%22%3E5.%20OSM%20masks%20%2313%3C/text%3E%3Ctext%20x%3D%22178%22%20y%3D%22166%22%3E6.%20Guide%20%2B%20check%20%2314%3C/text%3E%3C/g%3E%0A%3Cg%20stroke%3D%22%23334%22%20stroke-width%3D%222%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M150%2030h18M240%2048v28M168%2096h-16M150%2096h18M240%20114v28M80%20114v28M150%20162h18%22/%3E%3C/g%3E%3C/svg%3E",
+     "alt": "Six boxes in order: sharper heights, zip and credits, Sentinel-2 colour, country photos, OpenStreetMap masks, guide and check",
+     "caption": "Steps 3 to 5 each add files to the zip from step 2."
+    }
+   ],
+   [
+    "hammer",
+    "Step 2",
+    "Zip with credits (#10)",
+    "",
+    "One download, CREDITS.txt, FAILED.txt, size estimate.",
+    "Nothing from you."
+   ],
+   [
+    "image",
+    "Step 3",
+    "Sentinel-2 colour (#11)",
+    "",
+    "Cloud-free image from up to 8 scenes in the last 12 months.",
+    "Nothing from you."
+   ],
+   [
+    "flag",
+    "Step 4",
+    "Country photos (#12)",
+    "",
+    "Toggles for France, the Netherlands, Spain, Austria and the USA; Switzerland shown disabled.",
+    "Nothing from you."
+   ],
+   [
+    "layers",
+    "Step 5",
+    "OpenStreetMap masks (#13)",
+    "",
+    "Six land masks and road and river lines.",
+    "Nothing from you."
+   ],
+   [
+    "book",
+    "Step 6",
+    "Guide and check (#14)",
+    "",
+    "README steps and the acceptance run on Lake Louise and the Netherlands.",
+    "Nothing from you."
+   ],
+   [
+    "lock",
+    "Approve",
+    "You approve the plan",
+    "you",
+    "The build starts.",
+    "Send the approval line."
+   ]
+  ]
+ },
+ "changes": [
+  [
+   "chg",
+   "heightmap.js, vendor/geotiff/ (#9)",
+   "Height sources and bicubic resampling.",
+   null,
+   "Done when: a full-size Lake Louise hillshade shows no 1 m stair maze next to today's; a lidar-covered export says \"1 m lidar\" in terrain-settings.txt; earlier tests pass.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "heightmap.js (#10)",
+   "Zip writer, CREDITS.txt, FAILED.txt.",
+   null,
+   "Done when: a test unzips the download and finds every expected file; a forced source failure still gives a zip with FAILED.txt naming it.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "heightmap.js (#11)",
+   "Sentinel-2 search, cloud mask and median.",
+   null,
+   "Done when: Lake Louise colour.jpg has no visible clouds and lines up with the lake; export time for a 10 km box is measured and written down.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "heightmap.js, index.html (#12)",
+   "Country table and toggles.",
+   null,
+   "Done when: a Netherlands box shows one toggle and gives a sharper colour.jpg with it on; open sea shows none; Switzerland shows disabled with its reason.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "heightmap.js (#13)",
+   "Overpass query and mask drawing.",
+   null,
+   "Done when: Lake Louise water.png matches the lake in colour.jpg; a test confirms every pixel is in exactly one land mask; roads.png shows the lakeside road.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "README.md, docs/images/ (#14)",
+   "Guide for the zip in Unity and Unreal.",
+   null,
+   "Done when: README steps match fresh screenshots; engine steps stay marked unverified until you import a zip.",
+   null,
+   null
+  ],
+  [
+   "chg",
+   "Acceptance tests",
+   "One test per approved design item, run before QA.",
+   null,
+   "1A: colour.jpg built from Sentinel-2 scenes dated within 12 months, no visible cloud. 2A: toggles appear only for countries the box touches, on by default. 3A: six masks plus road and river lines in the zip. 4A: a failed source leaves a zip with FAILED.txt.",
+   null,
+   null
+  ]
+ ],
+ "wrapup": {
+  "summary": "Six steps that build the one-package export you approved.",
+  "changing": "heightmap.js, index.html, vendor/geotiff/ and the README.",
+  "blocking": "Your approval of this plan.",
+  "next": "After you approve, I build step 1.",
+  "todo": [
+   "Read the steps in order.",
+   "Tap <b>Copy my reply</b> and send it."
+  ]
+ }
+}

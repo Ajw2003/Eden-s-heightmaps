@@ -19,3 +19,18 @@ aj approved `docs/plans/location-search.html` with "Design approved: location se
 - **2A, timing:** results appear as you type, after a 400 ms pause and at least 3 characters.
 - **Decided by me:** typed `lat, lng` coordinates move the map with no search. A failed search leaves the map where it is and says so in one line.
 - Tracked in issue #6, with the step in #7.
+
+## 2026-11-29: Design approved, one package
+
+aj approved `docs/plans/one-package.html` with "Design approved: one package 1A 2A 3A 4A". It replaces `docs/plans/shippable-texture.html` and `docs/plans/heightmap-smoothing.html`. Heights follow option A of `docs/plans/sharper-heights.html`.
+
+- **1A, default colour:** a cloud-free Sentinel-2 image from the last 12 months, at most 8 scenes.
+- **2A, country toggles:** a toggle for each country the box touches, switched on by default.
+- **3A, map data:** six OpenStreetMap land masks plus road and river lines, as images only.
+- **4A, failures:** export the rest and list what failed in `FAILED.txt`.
+- **Licences checked 2026-11-29:**
+  - Confirmed: France (Licence Ouverte 2.0); Netherlands, Spain and Austria (CC BY 4.0); USA (public domain, per the AWS registry and USDA; the USGS service lists no use constraints).
+  - Not confirmed: Switzerland. swisstopo's site was unreachable from here, so its toggle stays disabled.
+- **Esri:** stays a prototype-only tick box, never inside the zip. aj asked whether converting Esri tiles online, without saving them, would avoid the terms; it doesn't, because any processing must receive the tiles.
+- **Environment:** this session moved to a personal environment, `Eden-s-heightmaps`, which allows 12 hosts so the sources can be tested.
+- Tracked in issue #8, with steps #9 to #14.
