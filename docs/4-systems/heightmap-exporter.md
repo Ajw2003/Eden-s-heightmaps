@@ -36,7 +36,7 @@ The status is built and awaiting aj's QA: the map page (#2), height export (#3),
 
 ## One-package export (planned, issue #8; heights built in #9)
 - **Heights (#9):** Canada's HRDEM 1 m, then 2 m, then MRDEM-30, read as cloud-optimised GeoTIFFs from `canelevation-dem` (browser permission and range reads checked), converted from EPSG:3979. Elsewhere, Terrarium tiles at the zoom closest to 30 m per pixel, resampled bicubically. The finer zoom 15 tiles carry 1 m stair steps (measured at Lake Louise).
-- **Zip (#10):** a stored-zip writer; `CREDITS.txt` lists the sources used; `FAILED.txt` lists any that failed.
+- **Zip (#10, built):** `makeZip` in `heightmap.js` writes a stored zip; one download per export named `<lat>_<lon>-<engine>-<size>.zip` (centre, 3 decimals). A per-export context has `addFile`, `addCredit(text)` and `addFailure(source, reason)`; `CREDITS.txt` lists sources used, `FAILED.txt` (only when needed) lists failed sources. Only heights failing is fatal. The status line shows `Estimated download: N MB` (colour capped at `COLOUR_MAX` = 8192). `satellite.jpg` stays a separate download. Test hook: `window.__failSource = 'preview'`.
 - **Colour (#11):** Earth Search STAC, `sentinel-2-l2a`, at most 8 scenes from the last 12 months; per-pixel median after the SCL cloud mask; capped at 8192 pixels.
 - **Countries (#12):** a table of outline, tile address, licence and credit for each country. Permission checks on 2026-11-29: France, the Netherlands, Spain, Austria and the USA allow browser downloads. Switzerland's licence is unconfirmed, so it is disabled.
 - **OpenStreetMap (#13):** one Overpass query per export; features are drawn to canvases giving six masks, with each pixel in exactly one mask, plus road and river lines. Images only.

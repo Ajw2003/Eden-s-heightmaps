@@ -6,12 +6,14 @@ This tool turns any square patch of the real Earth into a terrain file that you 
 
 ## What you get
 
-Each export downloads these files:
+Each export downloads one zip, named like `51.417_-116.218-unity-1025.zip` (place, engine, size), holding these files:
 
 - **The heightmap.** For Unity this is a `.raw` file, and for Unreal it is a 16-bit greyscale `heightmap.png`. A heightmap is a picture where each pixel stores how high the ground is at that spot. This is the file the engine turns into a landscape.
 - **`terrain-settings.txt`.** The numbers you must type into the engine so the terrain has the right real-world size and height. Every step below that mentions a value reads it from this file.
 - **`preview.png`.** A shaded picture of the terrain, so you can check it looks right before importing.
-- **`satellite.jpg`.** Only if you tick the satellite box. A photo of the same area that you can paint onto the terrain.
+- **`CREDITS.txt`.** One line per data source used. Keep it with the terrain.
+- **`FAILED.txt`.** Only if a source failed; the rest of the export is still in the zip.
+- **`satellite.jpg`.** Only if you tick the satellite box. It is a separate download, never inside the zip. A photo of the same area that you can paint onto the terrain.
 
 ## Open the tool
 
