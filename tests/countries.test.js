@@ -24,6 +24,7 @@ async function run(name) {
   try {
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true })).newPage();
     await page.route('**/tile.openstreetmap.org/**', (r) => r.abort());
+    await page.route(/overpass/, (r) => r.abort()); // OSM masks are tested in osm.test.js; Overpass is unreachable from the sandbox and would stall these runs
     let files = {};
     page.on('download', async (d) => { const b = fs.readFileSync(await d.path()), n = d.suggestedFilename(); if (n.endsWith('.zip')) Object.assign(files, readZip(b)); else files[n] = b; });
     await page.goto('http://localhost:' + server.address().port + '/index.html');

@@ -44,6 +44,11 @@ const H = require('../heightmap.js');
   assert(z0.zoom >= 10 && z0.zoom <= 15 && !z0.steppedDown);
   assert(H.pickZoom({ north: 36, south: 34, west: 137, east: 139 }, 8129).steppedDown);
 
+  const cl = H.classifyOsm;
+  assert.deepStrictEqual([{ natural: 'water' }, { waterway: 'riverbank' }, { landuse: 'reservoir' }, { natural: 'glacier' }, { natural: 'scree' }, { landuse: 'quarry' }, { landuse: 'retail' }, { landuse: 'forest' }, { natural: 'scrub' }, { natural: 'wetland' }, { landuse: 'vineyard' }, { leisure: 'park' }, { amenity: 'school' }].map(cl),
+    ['water', 'water', 'water', 'snow_ice', 'bare_rock', 'bare_rock', 'built_up', 'forest', 'forest', 'grass_fields', 'grass_fields', 'grass_fields', null]);
+  assert.deepStrictEqual(H.osmLine({ highway: 'secondary' }), { kind: 'roads', m: 10 }); assert.deepStrictEqual(H.osmLine({ waterway: 'stream' }), { kind: 'rivers', m: 3 }); assert.strictEqual(H.osmLine({ highway: 'bus_stop' }), null);
+
   const n = H.normalise(new Float32Array([10, 20, 30]));
   assert.deepStrictEqual([...n.u16], [0, 32768, 65535]); assert.strictEqual(n.lowest, 10); assert.strictEqual(n.highest, 30);
   const flat = H.normalise(new Float32Array([7, 7, 7]));

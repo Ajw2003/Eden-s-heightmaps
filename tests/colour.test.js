@@ -28,6 +28,7 @@ async function run(c) {
   try {
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true })).newPage();
     await page.route('**/tile.openstreetmap.org/**', (r) => r.abort());
+    await page.route(/overpass/, (r) => r.abort()); // OSM masks are tested in osm.test.js; Overpass is unreachable from the sandbox and would stall these runs
     let colourLog = '';
     page.on('console', (m) => { if (/^Colour time/.test(m.text())) colourLog = m.text(); });
     const files = {};

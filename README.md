@@ -66,6 +66,20 @@ The screenshots show a plain map background because the sandbox that captured th
 5. Set **Scale X** and **Scale Y** to the "Scale X = Y" value, and **Scale Z** to the "Scale Z" value, both from `terrain-settings.txt`.
 6. Press **Import**.
 
+## Land masks and lines
+
+The zip also holds images drawn from OpenStreetMap, at the heightmap size (greyscale, 255 = yes, 0 = no). Every pixel is in exactly one of the six masks, so they work as paint weights: in Unity, one Terrain Layer per mask; in Unreal, one landscape layer weight map per mask.
+
+- `masks/forest.png`: woods and scrub.
+- `masks/grass_fields.png`: everything not in another class (fields, meadows, parks, wetland).
+- `masks/water.png`: lakes, reservoirs, riverbanks.
+- `masks/bare_rock.png`: rock, scree, sand, beaches, quarries.
+- `masks/snow_ice.png`: glaciers.
+- `masks/built_up.png`: residential, commercial and industrial land.
+- `roads.png` and `rivers.png`: white lines on black, widths scaled to the real road or river width. Use them to place roads, paths and water.
+
+If OpenStreetMap cannot be reached, these files are left out and `FAILED.txt` says so.
+
 ## Data and credits
 
 - Elevation data: Terrain Tiles on AWS (Mapzen/Tilezen), including SRTM (NASA), GMTED2010 and 3DEP (USGS), ETOPO1 (NOAA), EU-DEM (Copernicus) and others. Full list: https://github.com/tilezen/joerd/blob/master/docs/attribution.md

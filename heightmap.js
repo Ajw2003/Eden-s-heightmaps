@@ -28,6 +28,11 @@
   var CAN_INDEX_URL = 'data/canelevation-index.json';
   var CAN_BOX = { south: 41.6, north: 83.2, west: -141.1, east: -52.6 }; // MRDEM-30 coverage test
   var NRCAN_CREDIT = 'Contains information licensed under the Open Government Licence \u2013 Canada';
+  var OVERPASS_URLS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+  var OSM_CREDIT = '\u00a9 OpenStreetMap contributors, ODbL (openstreetmap.org/copyright)';
+  var LAND_CLASSES = ['grass_fields', 'forest', 'built_up', 'bare_rock', 'snow_ice', 'water']; // index = draw priority, water on top
+  var ROAD_M = { motorway: 20, motorway_link: 20, trunk: 14, primary: 14, secondary: 10, tertiary: 10, residential: 7, unclassified: 7, track: 4, path: 2, footway: 2 };
+  var RIVER_M = { river: 15, canal: 12, stream: 3 };
   var M_PER_DEG = 111320;     // same spherical approximation as index.html
   var CREDITS = 'Elevation data: Terrain Tiles on AWS (Mapzen/Tilezen), including SRTM (NASA), GMTED2010 and 3DEP (USGS), ETOPO1 (NOAA), EU-DEM (Copernicus) and others. Full list: https://github.com/tilezen/joerd/blob/master/docs/attribution.md';
 
@@ -504,6 +509,115 @@
 
   function round3(v) { return (Math.round(v * 1000) / 1000).toFixed(3); }
 
+  // ---- OpenStreetMap (#13) ----
+  // Tags -> land class name, or null when the feature is not a land-cover area. First match wins.
+  function classifyOsm(t) {
+    var n = t.natural, l = t.landuse;
+    if (n === 'water' || n === 'bay' || t.waterway === 'riverbank' || l === 'reservoir' || l === 'basin') return 'water';
+    if (n === 'glacier') return 'snow_ice';
+    if (/^(bare_rock|scree|shingle|sand|beach|cliff|rock)$/.test(n) || l === 'quarry') return 'bare_rock';
+    if (/^(residential|commercial|industrial|retail|construction|railway|garages)$/.test(l)) return 'built_up';
+    if (l === 'forest' || n === 'wood' || n === 'scrub') return 'forest';
+    if (/^(farmland|meadow|grass|orchard|vineyard)$/.test(l) || n === 'grassland' || n === 'heath' || n === 'wetland' || t.leisure === 'park') return 'grass_fields';
+    return null;
+  }
+  // Tags -> {kind, m} for road and river lines, or null.
+  function osmLine(t) {
+    if (ROAD_M[t.highway]) return { kind: 'roads', m: ROAD_M[t.highway] };
+    if (RIVER_M[t.waterway]) return { kind: 'rivers', m: RIVER_M[t.waterway] };
+    return null;
+  }
+  function joinRings(segs) { // join way segments end to end into closed rings
+    var rings = [], left = segs.filter(function (s) { return s.length > 1; });
+    while (left.length) {
+      var cur = left.shift().slice(), grew = true;
+      while (grew && !same(cur[0], cur[cur.length - 1])) {
+        grew = false;
+        for (var i = 0; i < left.length; i++) {
+          var g = left[i], e = cur[cur.length - 1];
+          if (same(g[0], e)) cur = cur.concat(g.slice(1));
+          else if (same(g[g.length - 1], e)) cur = cur.concat(g.slice().reverse().slice(1));
+          else continue;
+          left.splice(i, 1); grew = true; break;
+        }
+      }
+      if (cur.length > 3 && same(cur[0], cur[cur.length - 1])) rings.push(cur);
+    }
+    return rings;
+    function same(a, b) { return a.lat === b.lat && a.lon === b.lon; }
+  }
+  async function fetchOverpass(b) {
+    var bb = b.south + ',' + b.west + ',' + b.north + ',' + b.east, q = '[out:json][timeout:60];(';
+    ['way', 'relation'].forEach(function (k) { ['landuse', 'natural', 'waterway', 'highway'].forEach(function (key) { q += k + '["' + key + '"](' + bb + ');'; }); q += k + '["leisure"="park"](' + bb + ');'; });
+    q += ');out geom;';
+    var errs = [];
+    for (var i = 0; i < OVERPASS_URLS.length; i++) {
+      try {
+        var r = await fetch(OVERPASS_URLS[i], { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q), signal: AbortSignal.timeout(75000) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return (await r.json()).elements || [];
+      } catch (e) { errs.push(new URL(OVERPASS_URLS[i]).host + ': ' + e.message); }
+    }
+    throw new Error(errs.join('; '));
+  }
+  async function encodePng8(u8, size) {
+    var raw = new Uint8Array(size * (size + 1));
+    for (var r = 0; r < size; r++) raw.set(u8.subarray(r * size, (r + 1) * size), r * (size + 1) + 1);
+    var ihdr = new Uint8Array(13), hv = new DataView(ihdr.buffer);
+    hv.setUint32(0, size); hv.setUint32(4, size); ihdr[8] = 8; ihdr[9] = 0;
+    var parts = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', await deflate(raw)), chunk('IEND', new Uint8Array(0))];
+    var out = new Uint8Array(parts.reduce(function (n, p) { return n + p.length; }, 0)), off = 0;
+    parts.forEach(function (p) { out.set(p, off); off += p.length; });
+    return out;
+  }
+  // Read a canvas back strip by strip into one byte per pixel (channel ch, default red), then drop the canvas.
+  function canvasBytes(cv, S, ch) {
+    var out = new Uint8Array(S * S), cx = cv.getContext('2d');
+    for (var y = 0; y < S; y += 512) {
+      var h = Math.min(512, S - y), d = cx.getImageData(0, y, S, h).data;
+      for (var i = 0; i < S * h; i++) out[y * S + i] = d[i * 4 + (ch || 0)];
+    }
+    cv.width = cv.height = 0;
+    return out;
+  }
+  async function osmFiles(b, S, ctx) {
+    var els = await fetchOverpass(b), mpp = sideMetres(b) / (S - 1);
+    var nw = lngLatToPixel(b.west, b.north, 0), se = lngLatToPixel(b.east, b.south, 0);
+    var pt = function (p) { var m = lngLatToPixel(p.lon, p.lat, 0); return [(m.x - nw.x) / (se.x - nw.x) * (S - 1) + 0.5, (m.y - nw.y) / (se.y - nw.y) * (S - 1) + 0.5]; };
+    var ringsOf = function (e) {
+      if (e.type === 'way') return e.geometry && e.geometry.length > 3 ? [e.geometry] : [];
+      return joinRings((e.members || []).filter(function (m) { return m.type === 'way' && m.geometry && /^(outer|inner)$/.test(m.role); }).map(function (m) { return m.geometry; }));
+    };
+    var path = function (cx, rings) { cx.beginPath(); rings.forEach(function (r) { r.forEach(function (p, i) { var q = pt(p); if (i) cx.lineTo(q[0], q[1]); else cx.moveTo(q[0], q[1]); }); cx.closePath(); }); };
+    var polys = els.filter(function (e) { var c = e.tags && classifyOsm(e.tags); return c && (e.type === 'relation' || (e.geometry && e.geometry.length > 3 && e.geometry[0].lat === e.geometry[e.geometry.length - 1].lat && e.geometry[0].lon === e.geometry[e.geometry.length - 1].lon)); });
+    var idx = new Uint8Array(S * S); // class index per pixel, grass = 0 background; later classes overwrite earlier (water last)
+    for (var k0 = 1; k0 < LAND_CLASSES.length; k0++) { // one layer canvas at a time; alpha > 127 counts as inside so edges stay hard
+      var cv = new OffscreenCanvas(S, S), cx = cv.getContext('2d'), any = false;
+      cx.fillStyle = '#fff';
+      polys.forEach(function (e) { if (classifyOsm(e.tags) === LAND_CLASSES[k0]) { any = true; path(cx, ringsOf(e)); cx.fill('evenodd'); } });
+      if (!any) continue;
+      var d = canvasBytes(cv, S, 3);
+      for (var j = 0; j < d.length; j++) if (d[j] > 127) idx[j] = k0;
+    }
+    var mask = new Uint8Array(S * S);
+    for (var k = 0; k < LAND_CLASSES.length; k++) {
+      for (var j = 0; j < idx.length; j++) mask[j] = idx[j] === k ? 255 : 0;
+      ctx.addFile('masks/' + LAND_CLASSES[k] + '.png', await encodePng8(mask, S));
+    }
+    idx = null; mask = null;
+    for (var kind of ['roads', 'rivers']) {
+      var lc = new OffscreenCanvas(S, S), lx = lc.getContext('2d');
+      lx.fillStyle = '#000'; lx.fillRect(0, 0, S, S); lx.strokeStyle = '#fff'; lx.lineCap = lx.lineJoin = 'round';
+      els.forEach(function (e) {
+        var l = e.type === 'way' && e.tags && e.geometry && osmLine(e.tags);
+        if (!l || l.kind !== kind) return;
+        lx.lineWidth = Math.max(1, Math.round(l.m / mpp)); lx.beginPath(); e.geometry.forEach(function (p, i) { var q = pt(p); if (i) lx.lineTo(q[0], q[1]); else lx.moveTo(q[0], q[1]); }); lx.stroke();
+      });
+      ctx.addFile(kind + '.png', await encodePng8(canvasBytes(lc, S), S));
+    }
+    ctx.addCredit(OSM_CREDIT);
+  }
+
   async function exportHeightmap(state, onProgress) {
     onProgress = onProgress || function () {};
     var b = normBounds(state.bounds), size = state.size, side = sideMetres(b), warnings = [], used = [], nrcan = false;
@@ -599,6 +713,9 @@
         ctx.addFile('colour.jpg', new Uint8Array(await (await col.cv.convertToBlob({ type: 'image/jpeg', quality: 0.9 })).arrayBuffer())); colourMs = col.ms;
       } catch (e) { ctx.addFailure('Sentinel-2 colour', e.message); warnings.push('colour.jpg not saved. ' + e.message); }
     }
+    onProgress('Fetching OpenStreetMap…', warnings);
+    try { await osmFiles(b, size, ctx); }
+    catch (e) { ctx.addFailure('OpenStreetMap masks', e.message); warnings.push('OpenStreetMap masks not saved. ' + e.message); }
     var satOut = Math.min(size, SATELLITE_MAX_SIZE), satJpg = null, satFailed = '';
     if (state.satellite) {
       if (satOut < size) warnings.push('Satellite texture capped at ' + SATELLITE_MAX_SIZE + ' x ' + SATELLITE_MAX_SIZE + ' pixels (heightmap is ' + size + ').');
@@ -631,7 +748,7 @@
   var Heightmap = {
     COUNTRIES: COUNTRIES, countriesFor: countriesFor, TILE_URL: TILE_URL, SATELLITE_URL: SATELLITE_URL, MAX_ZOOM: MAX_ZOOM, MAX_TILES: MAX_TILES, DATA_RESOLUTION_M: DATA_RESOLUTION_M,
     decodeTerrarium: decodeTerrarium, lngLatToPixel: lngLatToPixel, pickZoom: pickZoom, sampleGrid: sampleGrid, bicubic: bicubic, LCC: LCC, UTM: UTM, pickTerrariumZoom: pickTerrariumZoom,
-    normalise: normalise, encodeRaw: encodeRaw, encodePng16: encodePng16, settingsText: settingsText, makeZip: makeZip, export: exportHeightmap
+    normalise: normalise, encodeRaw: encodeRaw, encodePng16: encodePng16, settingsText: settingsText, makeZip: makeZip, classifyOsm: classifyOsm, osmLine: osmLine, export: exportHeightmap
   };
   if (typeof window !== 'undefined') window.Heightmap = Heightmap;
   if (typeof module !== 'undefined') module.exports = Heightmap;
