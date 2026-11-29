@@ -53,11 +53,22 @@ async function run(c) {
     if (c.timing) return;
     fs.mkdirSync(qa, { recursive: true });
     fs.writeFileSync(path.join(qa, 'louise-colour.jpg'), files['colour.jpg']);
-    // alignment: lake from colour (blue-green dominant) vs lake from heightmap (lowest +-1 m)
+    // alignment: lake from colour (blue-green dominant) vs lake from heightmap. A lake surface is the
+    // biggest flat area, not the lowest ground (Lake Louise's outlet creek sits lower than the lake).
     const txt = files['terrain-settings.txt'].toString(), lo = +/Lowest point: (-?[\d.]+) m/.exec(txt)[1], hi = +/Highest point: (-?[\d.]+) m/.exec(txt)[1];
-    const raw = files['heightmap.raw'], thr = Math.ceil(1 / (hi - lo) * 65535);
-    const hm = new Uint8Array(SIZE * SIZE); // north-first
-    for (let r = 0; r < SIZE; r++) for (let q = 0; q < SIZE; q++) hm[(SIZE - 1 - r) * SIZE + q] = raw.readUInt16LE((r * SIZE + q) * 2) <= thr ? 1 : 0;
+    const raw = files['heightmap.raw'], m = new Float32Array(SIZE * SIZE); // metres, north-first
+    for (let r = 0; r < SIZE; r++) for (let q = 0; q < SIZE; q++) m[(SIZE - 1 - r) * SIZE + q] = lo + raw.readUInt16LE((r * SIZE + q) * 2) / 65535 * (hi - lo);
+    const flat = new Uint8Array(SIZE * SIZE), bins = new Map();
+    for (let y = 2; y < SIZE - 2; y++) for (let x = 2; x < SIZE - 2; x++) {
+      const i = y * SIZE + x, v = m[i];
+      if (Math.max(Math.abs(v - m[i - 2]), Math.abs(v - m[i + 2]), Math.abs(v - m[i - 2 * SIZE]), Math.abs(v - m[i + 2 * SIZE])) < 0.15) {
+        flat[i] = 1; const b = Math.round(v); bins.set(b, (bins.get(b) || 0) + 1);
+      }
+    }
+    const lakeLevel = [...bins.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    const hm = new Uint8Array(SIZE * SIZE);
+    for (let i = 0; i < SIZE * SIZE; i++) hm[i] = flat[i] && Math.abs(m[i] - lakeLevel) <= 2 ? 1 : 0;
+    console.log('lake level from heightmap (largest flat area):', lakeLevel, 'm');
     const res = await page.evaluate(async ({ jpg, hm, S }) => {
       const bmp = await createImageBitmap(new Blob([new Uint8Array(jpg)], { type: 'image/jpeg' })), cv = new OffscreenCanvas(S, S), x = cv.getContext('2d');
       x.drawImage(bmp, 0, 0); const d = x.getImageData(0, 0, S, S).data, lake = new Uint8Array(S * S);
