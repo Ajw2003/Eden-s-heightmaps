@@ -1,0 +1,11 @@
+command: node tests/satellite.test.js
+exit code: 0
+--- stdout ---
+zip holds no Esri file: colour.jpg,masks/grass_fields.png,masks/forest.png,masks/built_up.png,masks/bare_rock.png,masks/snow_ice.png,masks/water.png,roads.png,rivers.png,heightmap.raw,terrain-settings.txt,preview.png,CREDITS.txt
+ticked: satellite.jpg 513x513 bytes 47458 tile requests 16
+unticked: no satellite.jpg, no satellite section, no Esri requests
+failed tile: heightmap still saved; status: Done. 35.361_138.727-unity-513.zip downloaded. Estimated download: 1 MB. This size is finer than the ~30 m source data; extra detail is smoothed, not real. Satellite texture not saved. Satellite tile 13/7251/3233 failed: HTTP 404
+satellite.test.js: all passed
+
+--- stderr ---
+

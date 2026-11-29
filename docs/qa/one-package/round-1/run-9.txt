@@ -1,0 +1,8 @@
+command: node tests/heights.test.js fuji
+exit code: 0
+--- stdout ---
+Lowest point: 1061.8 m; Highest point: 3755.0 m; Height source: Terrain Tiles zoom 12 (12017 ms after click)
+heights.test.js fuji: passed
+
+--- stderr ---
+

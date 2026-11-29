@@ -1,0 +1,6 @@
+command: node tests/heights.test.js louise
+exit code: timeout
+--- stdout ---
+
+--- stderr ---
+timed out after 25 s
