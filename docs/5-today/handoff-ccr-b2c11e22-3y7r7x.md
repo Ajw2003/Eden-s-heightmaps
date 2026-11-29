@@ -7,7 +7,7 @@ A browser tool that turns a box drawn on a world map into a 16-bit heightmap tha
 Both features are in QA. The heightmap exporter waits on aj's Unity or Unreal import test: `docs/plans/qa.html`. Location search waits on aj's real-search test on the live site: `docs/plans/location-search-qa.html`. All 6 test files pass. The Pages build for commit 2749584 succeeded.
 
 ## The next step
-One package: build stage. #9 to #12 done and merged; #13 (OSM masks) next, then #14. Overpass is unreachable from the sandbox, so #13 tests use stubbed Overpass replies. Overpass check moved to aj's QA (deviation D1).
+One package: build stage. #9 to #13 done and merged; #14 (guide and acceptance) next. Overpass is unreachable from the sandbox, so #13 tests use stubbed replies. Overpass check moved to aj's QA (deviation D1).
 
 aj reports on either QA page. On a pass, open a pull request into main that says "Refs #1" and "Refs #6". Pushing to this branch redeploys the live site in about a minute.
 

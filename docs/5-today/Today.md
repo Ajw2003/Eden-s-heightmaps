@@ -36,3 +36,4 @@
 - Step #10 (zip export) built and merged. I ran heightmap, failure, export, satellite and heights (lidar) tests myself; all pass. Exports now download one zip with CREDITS.txt, plus FAILED.txt when a source fails.
 - Step #11 (Sentinel-2 colour) built and merged. Lake Louise colour comes from 8 scenes from 2026 with no clouds (13.3 s). I fixed the alignment check: 95.7% of the heightmap's lake is lake in colour.jpg (deviation D2).
 - Step #12 (country photos) built and merged. I ran the countries nl, sea and ch tests and the unit tests myself; all pass. The Netherlands photo has 20.8 times the detail of Sentinel-2 (Laplacian measure). Max zooms: FR, NL, ES and AT 19, US 16.
+- Step #13 (OpenStreetMap masks) built and merged. I ran osm louise (water.png covers 97.6% of the colour lake), osm down (FAILED.txt names both servers) and the unit tests myself; all pass. The live Overpass call is still untested from the sandbox; each server has a 75 s limit.
