@@ -1,0 +1,7 @@
+command: node tests/failure.test.js
+exit code: 0
+--- stdout ---
+failure.test.js: all passed; 35.361_138.727-unity-513.zip colour.jpg,masks/grass_fields.png,masks/forest.png,masks/built_up.png,masks/bare_rock.png,masks/snow_ice.png,masks/water.png,roads.png,rivers.png,heightmap.raw,terrain-settings.txt,CREDITS.txt,FAILED.txt
+
+--- stderr ---
+

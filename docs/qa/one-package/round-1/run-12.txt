@@ -1,0 +1,8 @@
+command: node tests/heights.test.js louise
+exit code: 0
+--- stdout ---
+Lowest point: 1648.9 m; Highest point: 2297.4 m; Height source: MRDEM 30 m (NRCan); Contains information licensed under the Open Government Licence – Canada (36571 ms after click)
+heights.test.js louise: passed
+
+--- stderr ---
+

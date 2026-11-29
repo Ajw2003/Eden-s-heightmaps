@@ -10,6 +10,7 @@ const readZip = require('./zip-read.js');
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ acceptDownloads: true })).newPage();
   await page.route('**/tile.openstreetmap.org/**', (r) => r.abort());
+  await page.route(/overpass/, (r) => r.fulfill({ contentType: 'application/json', body: '{"elements":[]}' })); // Overpass is unreachable from the sandbox
   const got = [];
   page.on('download', async (d) => { got.push([d.suggestedFilename(), fs.readFileSync(await d.path())]); });
   await page.goto('file://' + path.join(root, 'index.html'));
