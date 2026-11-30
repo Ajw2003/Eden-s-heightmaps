@@ -13,6 +13,9 @@ The status is built and awaiting aj's QA: the map page (#2), height export (#3),
    - Unreal: a 16-bit greyscale `.png`, deflated with the browser's `CompressionStream`.
    - `terrain-settings.txt` and `preview.png`, plus `satellite.jpg` when the satellite box is ticked.
 
+## Choosing what is exported
+- `index.html` has an **Include in the export** fieldset (`#inc-heightmap`, `#inc-colour`, `#inc-masks`, all ticked) that sets `state.include`. `exportHeightmap` in `heightmap.js` skips `colourJpeg`, `osmFiles` or the heightmap file for an unticked part, and leaves it out of the size estimate; heights are still fetched for `terrain-settings.txt` and `preview.png`. A missing `state.include` means all on. Export is disabled when nothing (including the satellite box) is ticked.
+
 ## Scale maths
 - The box side in metres is the ground distance across the box, measured at its centre latitude.
 - **Unity Terrain:** width = length = box side in metres; height = highest point − lowest point, in metres.

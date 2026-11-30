@@ -39,3 +39,9 @@
 - Step #13 (OpenStreetMap masks) built and merged. I ran osm louise (water.png covers 97.6% of the colour lake), osm down (FAILED.txt names both servers) and the unit tests myself; all pass. The live Overpass call is still untested from the sandbox; each server has a 75 s limit.
 - Step #14 README guide merged. I added an empty-answer OpenStreetMap stand-in to readme-screenshots.js (unreachable from the sandbox); it passes, and I looked at the after-export screenshot.
 - One-package acceptance passed 7 of 7 and is stamped. QA page: `docs/plans/one-package-qa.html`. Issues #8 to #14 are moved to needs review. Logged: 2 deviations (D1 Overpass untested from the sandbox, D2 overlap test) and 1 decision (K1 rough country outlines).
+
+## 2026-11-30
+
+- Proposed tick boxes to choose what an export makes (heightmap, colour picture, land masks). aj typed "skip design"; one edit went in (`state.include` read in `heightmap.js`, used only by the size estimate).
+- aj typed "design loop off". Finished the tick boxes; `tests/export.test.js` passes with a colour-only case. Screenshot: `docs/qa/choose-export/panel.png`.
+- Waiting on aj: try a colour-only and a heightmap-only export on the live site once this branch is deployed or merged.

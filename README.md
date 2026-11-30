@@ -38,10 +38,11 @@ There is nothing to install. The tool works from your disk without a server. It 
 
 4. Under **Engine**, choose Unity or Unreal.
 5. Under **Size (pixels per side)**, choose a size. Bigger sizes are more detailed but slower. The list only offers sizes the chosen engine accepts.
-6. Optional: under **Sharper aerial photo**, untick any country whose aerial photo you do not want. This list only appears when your box touches a supported country (see "Supported countries").
-7. Optional: tick **Satellite texture (prototyping only)**. This is the separate `satellite.jpg`, not the colour picture in the zip.
-8. Press **Export**. The export is one zip, so your browser saves one file (plus `satellite.jpg` if you ticked it). If your browser asks whether to allow multiple downloads, allow it.
-9. Wait until the status under the button says "Done. Files downloaded."
+6. Optional: under **Include in the export**, untick what you don't want: **Heightmap** (`heightmap.raw` or `heightmap.png`), **Colour picture** (`colour.jpg`), or **Land masks, roads and rivers** (`masks/`, `roads.png`, `rivers.png`). For just colour, untick the other two. `terrain-settings.txt`, `preview.png` and `CREDITS.txt` always come along. The height data is still downloaded either way, because the settings file and preview need it. Export stays greyed out while nothing is ticked.
+7. Optional: under **Sharper aerial photo**, untick any country whose aerial photo you do not want. This list only appears when your box touches a supported country (see "Supported countries").
+8. Optional: tick **Satellite texture (prototyping only)**. This is the separate `satellite.jpg`, not the colour picture in the zip.
+9. Press **Export**. The export is one zip, so your browser saves one file (plus `satellite.jpg` if you ticked it). If your browser asks whether to allow multiple downloads, allow it.
+10. Wait until the status under the button says "Done. Files downloaded."
 
    ![The status after export](docs/images/3-after-export.png)
 

@@ -631,7 +631,8 @@
       addCredit: function (text) { if (ctx.credits.indexOf(text) < 0) ctx.credits.push(text); },
       addFailure: function (source, reason) { ctx.failures.push(source + ': ' + reason); } };
     var colourSide = Math.min(size, COLOUR_MAX);
-    var estMB = Math.max(1, Math.round((size * size * 2 + Math.min(size, 4096) * Math.min(size, 4096) * 0.5 + colourSide * colourSide * 0.5) / 1048576));
+    var inc = state.include || { heightmap: true, colour: true, masks: true }; // which optional parts to write
+    var estMB = Math.max(1, Math.round(((inc.heightmap ? size * size * 2 : 0) + Math.min(size, 4096) * Math.min(size, 4096) * 0.5 + (inc.colour ? colourSide * colourSide * 0.5 : 0)) / 1048576));
     var estText = 'Estimated download: ' + estMB + ' MB' + (size > COLOUR_MAX ? ', colour capped at ' + COLOUR_MAX + ' px' : '');
     var rawProgress = onProgress;
     onProgress = function (m, w) { rawProgress(m + ' ' + estText + '.', w); };
@@ -705,7 +706,7 @@
     }
     var heightSource = used.length === 1 ? used[0].label : used.map(function (u) { return u.label + ' ' + Math.round(u.n / heights.length * 100) + '%'; }).join(', ');
     var n = normalise(heights), colourMs = 0, colourSource = '';
-    if (typeof GeoTIFF !== 'undefined') {
+    if (inc.colour && typeof GeoTIFF !== 'undefined') {
       try {
         var col = await colourJpeg(b, colourSide, ctx, warnings, function (m) { onProgress(m, warnings); });
         if (state.countries && state.countries.length) colourSource = await addCountries(col.cv, state.countries, b, colourSide, ctx, warnings, function (m) { onProgress(m, warnings); });
@@ -713,9 +714,11 @@
         ctx.addFile('colour.jpg', new Uint8Array(await (await col.cv.convertToBlob({ type: 'image/jpeg', quality: 0.9 })).arrayBuffer())); colourMs = col.ms;
       } catch (e) { ctx.addFailure('Sentinel-2 colour', e.message); warnings.push('colour.jpg not saved. ' + e.message); }
     }
-    onProgress('Fetching OpenStreetMap…', warnings);
-    try { await osmFiles(b, size, ctx); }
-    catch (e) { ctx.addFailure('OpenStreetMap masks', e.message); warnings.push('OpenStreetMap masks not saved. ' + e.message); }
+    if (inc.masks) {
+      onProgress('Fetching OpenStreetMap…', warnings);
+      try { await osmFiles(b, size, ctx); }
+      catch (e) { ctx.addFailure('OpenStreetMap masks', e.message); warnings.push('OpenStreetMap masks not saved. ' + e.message); }
+    }
     var satOut = Math.min(size, SATELLITE_MAX_SIZE), satJpg = null, satFailed = '';
     if (state.satellite) {
       if (satOut < size) warnings.push('Satellite texture capped at ' + SATELLITE_MAX_SIZE + ' x ' + SATELLITE_MAX_SIZE + ' pixels (heightmap is ' + size + ').');
@@ -725,7 +728,9 @@
     onProgress('Writing files…', warnings);
     if (nrcan) ctx.addCredit(NRCAN_ZIP_CREDIT);
     if (zoom !== null) ctx.addCredit(CREDITS);
-    if (state.engine === 'unity') {
+    if (!inc.heightmap) {
+      // left out on request; terrain-settings.txt still gives the scale
+    } else if (state.engine === 'unity') {
       // Unity's heights array starts at the terrain's south edge (unverified), so rows go south-first.
       ctx.addFile('heightmap.raw', encodeRaw(n.u16, size, true));
     } else {

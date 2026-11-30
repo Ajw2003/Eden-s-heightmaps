@@ -18,6 +18,7 @@ function blankPng() {
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true })).newPage();
   await page.route('**/tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: blankPng() }));
+  await page.route(/overpass/, (r) => r.fulfill({ contentType: 'application/json', body: '{"elements":[]}' })); // Overpass is unreachable from the sandbox
   const files = {};
   page.on('download', async (d) => { const p = await d.path(), b = fs.readFileSync(p), n = d.suggestedFilename(); if (n.endsWith('.zip')) { files.zipName = n; Object.assign(files, readZip(b)); } else files[n] = b; });
   await page.goto('file://' + path.join(root, 'index.html'));
@@ -41,7 +42,8 @@ function blankPng() {
   assert(await page.locator('#export').isDisabled(), 'button disabled while running');
   await waitFiles(['heightmap.raw', 'terrain-settings.txt', 'preview.png', 'CREDITS.txt'], 120000);
   assert(/^35\.36\d_138\.727-unity-513\.zip$/.test(files.zipName), files.zipName);
-  assert(!files['FAILED.txt'], 'no FAILED.txt when nothing failed');
+  assert(!files['FAILED.txt'], 'no FAILED.txt when nothing failed: ' + (files['FAILED.txt'] || ''));
+  assert(files['roads.png'] && files['masks/water.png'], 'masks in the full export');
   assert(/Terrain Tiles on AWS/.test(files['CREDITS.txt'].toString()));
   assert.strictEqual(files['heightmap.raw'].length, 513 * 513 * 2);
   const txt = files['terrain-settings.txt'].toString();
@@ -51,6 +53,20 @@ function blankPng() {
   await page.waitForFunction(() => !document.getElementById('export').disabled, null, { timeout: 30000 });
   await page.screenshot({ path: path.join(qa, 'export-done.png') });
   console.log('Fuji highest point:', hi, 'm; raw bytes', files['heightmap.raw'].length);
+
+  // Include tick boxes: all off disables Export; heightmap and masks off leaves them out of the zip.
+  for (const k of ['heightmap', 'colour', 'masks']) await page.uncheck('#inc-' + k);
+  assert(await page.locator('#export').isDisabled(), 'Export disabled with nothing ticked');
+  await page.check('#inc-colour');
+  assert(!(await page.locator('#export').isDisabled()), 'Export enabled with colour ticked');
+  for (const n of Object.keys(files)) delete files[n];
+  await page.click('#export');
+  await waitFiles(['terrain-settings.txt', 'CREDITS.txt'], 120000);
+  assert(!files['heightmap.raw'], 'heightmap.raw left out');
+  assert(!Object.keys(files).some((n) => /^masks\/|roads\.png|rivers\.png/.test(n)), 'masks left out: ' + Object.keys(files));
+  console.log('Colour-only zip holds:', Object.keys(files).filter((n) => n !== 'zipName').join(', '));
+  await page.waitForFunction(() => !document.getElementById('export').disabled, null, { timeout: 60000 });
+  for (const k of ['heightmap', 'masks']) await page.check('#inc-' + k);
 
   await setup('unreal', 1009, 5);
   await page.click('#export');
