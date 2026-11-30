@@ -18,6 +18,7 @@ function blankPng() {
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true })).newPage();
   await page.route('**/tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: blankPng() }));
+  await page.route(/overpass/, (r) => r.fulfill({ contentType: 'application/json', body: '{"elements":[]}' })); // Overpass is unreachable from the sandbox
   const files = {};
   page.on('download', async (d) => { const p = await d.path(), b = fs.readFileSync(p), n = d.suggestedFilename(); if (n.endsWith('.zip')) { files.zipName = n; Object.assign(files, readZip(b)); } else files[n] = b; });
   await page.goto('file://' + path.join(root, 'index.html'));
