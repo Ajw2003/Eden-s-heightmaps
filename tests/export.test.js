@@ -52,6 +52,20 @@ function blankPng() {
   await page.screenshot({ path: path.join(qa, 'export-done.png') });
   console.log('Fuji highest point:', hi, 'm; raw bytes', files['heightmap.raw'].length);
 
+  // Include tick boxes: all off disables Export; heightmap and masks off leaves them out of the zip.
+  for (const k of ['heightmap', 'colour', 'masks']) await page.uncheck('#inc-' + k);
+  assert(await page.locator('#export').isDisabled(), 'Export disabled with nothing ticked');
+  await page.check('#inc-colour');
+  assert(!(await page.locator('#export').isDisabled()), 'Export enabled with colour ticked');
+  for (const n of Object.keys(files)) delete files[n];
+  await page.click('#export');
+  await waitFiles(['terrain-settings.txt', 'CREDITS.txt'], 120000);
+  assert(!files['heightmap.raw'], 'heightmap.raw left out');
+  assert(!Object.keys(files).some((n) => /^masks\/|roads\.png|rivers\.png/.test(n)), 'masks left out: ' + Object.keys(files));
+  console.log('Colour-only zip holds:', Object.keys(files).filter((n) => n !== 'zipName').join(', '));
+  await page.waitForFunction(() => !document.getElementById('export').disabled, null, { timeout: 60000 });
+  for (const k of ['heightmap', 'masks']) await page.check('#inc-' + k);
+
   await setup('unreal', 1009, 5);
   await page.click('#export');
   await waitFiles(['heightmap.png'], 120000);
