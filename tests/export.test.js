@@ -42,7 +42,8 @@ function blankPng() {
   assert(await page.locator('#export').isDisabled(), 'button disabled while running');
   await waitFiles(['heightmap.raw', 'terrain-settings.txt', 'preview.png', 'CREDITS.txt'], 120000);
   assert(/^35\.36\d_138\.727-unity-513\.zip$/.test(files.zipName), files.zipName);
-  assert(!files['FAILED.txt'], 'no FAILED.txt when nothing failed');
+  assert(!files['FAILED.txt'], 'no FAILED.txt when nothing failed: ' + (files['FAILED.txt'] || ''));
+  assert(files['roads.png'] && files['masks/water.png'], 'masks in the full export');
   assert(/Terrain Tiles on AWS/.test(files['CREDITS.txt'].toString()));
   assert.strictEqual(files['heightmap.raw'].length, 513 * 513 * 2);
   const txt = files['terrain-settings.txt'].toString();
