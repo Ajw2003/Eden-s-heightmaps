@@ -43,4 +43,5 @@
 ## 2026-11-30
 
 - Proposed tick boxes to choose what an export makes (heightmap, colour picture, land masks). aj typed "skip design"; one edit went in (`state.include` read in `heightmap.js`, used only by the size estimate).
-- Waiting on aj: "design loop off" or "Build plan approved: choose what to export" to finish it.
+- aj typed "design loop off". Finished the tick boxes; `tests/export.test.js` passes with a colour-only case. Screenshot: `docs/qa/choose-export/panel.png`.
+- Waiting on aj: try a colour-only and a heightmap-only export on the live site once this branch is deployed or merged.

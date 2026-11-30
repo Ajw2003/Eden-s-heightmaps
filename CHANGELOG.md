@@ -1,3 +1,4 @@
+- 2026-11-30: choose what an export makes. New "Include in the export" tick boxes (Heightmap, Colour picture, Land masks, roads and rivers; all on) in `index.html`; `exportHeightmap` skips unticked parts; Export is disabled when nothing is ticked. `tests/export.test.js` now stubs Overpass (it failed in the sandbox since #13) and checks a colour-only zip.
 - 2026-11-30: started choosing what an export makes: `heightmap.js` reads `state.include` (all on by default) and leaves unticked parts out of the size estimate only; tick boxes and file skipping wait for approval.
 - 2026-11-30: proposed choosing which parts an export makes (heightmap, colour picture, land masks); waiting for approval, no code changed yet. Handoff note added.
 - 2026-11-29 #14: README guide for the one-package export (zip contents, colour and mask import steps for Unity and Unreal, credits, limits); acceptance run pending.
