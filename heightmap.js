@@ -631,7 +631,8 @@
       addCredit: function (text) { if (ctx.credits.indexOf(text) < 0) ctx.credits.push(text); },
       addFailure: function (source, reason) { ctx.failures.push(source + ': ' + reason); } };
     var colourSide = Math.min(size, COLOUR_MAX);
-    var estMB = Math.max(1, Math.round((size * size * 2 + Math.min(size, 4096) * Math.min(size, 4096) * 0.5 + colourSide * colourSide * 0.5) / 1048576));
+    var inc = state.include || { heightmap: true, colour: true, masks: true }; // which optional parts to write
+    var estMB = Math.max(1, Math.round(((inc.heightmap ? size * size * 2 : 0) + Math.min(size, 4096) * Math.min(size, 4096) * 0.5 + (inc.colour ? colourSide * colourSide * 0.5 : 0)) / 1048576));
     var estText = 'Estimated download: ' + estMB + ' MB' + (size > COLOUR_MAX ? ', colour capped at ' + COLOUR_MAX + ' px' : '');
     var rawProgress = onProgress;
     onProgress = function (m, w) { rawProgress(m + ' ' + estText + '.', w); };
