@@ -1,3 +1,4 @@
+- 2026-11-30: started choosing what an export makes: `heightmap.js` reads `state.include` (all on by default) and leaves unticked parts out of the size estimate only; tick boxes and file skipping wait for approval.
 - 2026-11-30: proposed choosing which parts an export makes (heightmap, colour picture, land masks); waiting for approval, no code changed yet. Handoff note added.
 - 2026-11-29 #14: README guide for the one-package export (zip contents, colour and mask import steps for Unity and Unreal, credits, limits); acceptance run pending.
 - 2026-11-29 #13: OpenStreetMap land masks (forest, grass_fields, water, bare_rock, snow_ice, built_up) plus roads.png and rivers.png in the zip; live Overpass call untested from the sandbox.
